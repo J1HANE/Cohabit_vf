@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.Formula;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.hibernate.type.SqlTypes;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -46,6 +48,9 @@ public class Expense {
     private Category category;
 
     private BigDecimal amount;
+
+    @Formula("(select count(*) > 0 from recurring_expense_bills recurring_bill where recurring_bill.expense_id = id)")
+    private boolean recurring;
 
     @Column(name = "expense_date")
     private LocalDate expenseDate;
@@ -113,6 +118,9 @@ public class Expense {
 
     public BigDecimal getAmount() { return amount; }
     public void setAmount(BigDecimal amount) { this.amount = amount; }
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public boolean isRecurring() { return recurring; }
 
     public LocalDate getExpenseDate() { return expenseDate; }
     public void setExpenseDate(LocalDate expenseDate) { this.expenseDate = expenseDate; }
