@@ -5,6 +5,7 @@ import com.cohabit.cohabit.service.ConversationService;
 import com.cohabit.cohabit.service.HouseholdChatService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,6 +28,7 @@ public class ConversationController {
 
     public record Opened(long id) {}
     public record Draft(@NotBlank @Size(max = 2000) String body) {}
+    public record PrivateDraft(@NotBlank @Size(max = 2000) String body, @Positive Long marketplaceItemId) {}
 
     @PostMapping("/households/{householdId}")
     public Opened open(@PathVariable long householdId, @AuthenticationPrincipal User actor) {
@@ -52,8 +54,8 @@ public class ConversationController {
 
     @PostMapping("/{id}/messages")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void send(@PathVariable long id, @Valid @RequestBody Draft draft, @AuthenticationPrincipal User actor) {
-        service.send(id, actor.getId(), draft.body());
+    public void send(@PathVariable long id, @Valid @RequestBody PrivateDraft draft, @AuthenticationPrincipal User actor) {
+        service.send(id, actor.getId(), draft.body(), draft.marketplaceItemId());
     }
 
     @PutMapping("/{id}/read/{through}")

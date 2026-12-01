@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 
@@ -18,8 +19,10 @@ public class ConversationService {
         this.jdbc = jdbc;
     }
 
-    public record Conversation(long id, String householdName, String otherName, String lastMessage, int unread) {}
-    public record Message(long id, long senderId, String body, Instant sentAt) {}
+    public record Conversation(long id, String householdName, String otherName, String lastMessage,
+                               int unread, String lastArticleTitle) {}
+    public record Article(long id, String title, boolean listed) {}
+    public record Message(long id, long senderId, String body, Instant sentAt, Article article) {}
 
     @Transactional
     public long open(long householdId, long actorId) {
@@ -57,7 +60,7 @@ public class ConversationService {
         }
         long sellerId = ((Number) row.get("seller_id")).longValue();
         String title = (String) row.get("title");
-        java.math.BigDecimal price = (java.math.BigDecimal) row.get("price");
+        BigDecimal price = (BigDecimal) row.get("price");
 
         if (sellerId == actorId) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vous ne pouvez pas vous contacter vous-même");
@@ -79,8 +82,7 @@ public class ConversationService {
         Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM conversation_messages WHERE conversation_id = ?", Integer.class, convId);
         if (count == null || count == 0) {
             String initialMessage = "Bonjour ! Je suis intéressé(e) par votre article sur le Marketplace : \"" + title + "\" (" + price + " MAD). Est-il toujours disponible ?";
-            jdbc.update("INSERT INTO conversation_messages (conversation_id, sender_id, body) VALUES (?, ?, ?)",
-                    convId, actorId, initialMessage);
+            insertMessage(convId, actorId, initialMessage, itemId, title);
         }
 
         return convId;
@@ -91,7 +93,8 @@ public class ConversationService {
         return jdbc.query("""
                 SELECT c.id, h.name, other_user.name, latest.body,
                        (SELECT COUNT(*) FROM conversation_messages m WHERE m.conversation_id = c.id
-                        AND m.sender_id <> ? AND m.read_at IS NULL) AS unread
+                        AND m.sender_id <> ? AND m.read_at IS NULL) AS unread,
+                       latest.marketplace_item_title
                 FROM conversations c
                 JOIN households h ON h.id = c.household_id
                 JOIN users other_user ON other_user.id = CASE WHEN c.seeker_id = ? THEN c.owner_id ELSE c.seeker_id END
@@ -102,26 +105,52 @@ public class ConversationService {
                  AND (latest.id IS NOT NULL OR c.seeker_id = ?)
                 ORDER BY latest.id DESC, c.id DESC
                 """, (rs, row) -> new Conversation(rs.getLong(1), rs.getString(2), rs.getString(3),
-                rs.getString(4), rs.getInt(5)), actorId, actorId, actorId, actorId, actorId);
+                rs.getString(4), rs.getInt(5), rs.getString(6)), actorId, actorId, actorId, actorId, actorId);
     }
 
     @Transactional(readOnly = true)
     public List<Message> history(long conversationId, long actorId, Long before, Long after) {
         requireParticipant(conversationId, actorId, false);
-        String page = after == null ? "id < ? ORDER BY id DESC" : "id > ? ORDER BY id ASC";
+        String page = after == null ? "m.id < ? ORDER BY m.id DESC" : "m.id > ? ORDER BY m.id ASC";
         long cursor = after != null ? after : before == null ? Long.MAX_VALUE : before;
         return jdbc.query("""
-                SELECT id, sender_id, body, sent_at FROM conversation_messages
-                WHERE conversation_id = ? AND
-                """ + page + " LIMIT 50", (rs, row) -> new Message(rs.getLong(1), rs.getLong(2), rs.getString(3),
-                rs.getTimestamp(4).toInstant()), conversationId, cursor);
+                SELECT m.id, m.sender_id, m.body, m.sent_at, m.marketplace_item_id, m.marketplace_item_title,
+                       item.id IS NOT NULL AS article_listed
+                FROM conversation_messages m
+                LEFT JOIN marketplace_items item ON item.id = m.marketplace_item_id
+                WHERE m.conversation_id = ? AND
+                """ + page + " LIMIT 50", (rs, row) -> {
+            Long itemId = rs.getObject("marketplace_item_id", Long.class);
+            Article article = itemId == null ? null :
+                    new Article(itemId, rs.getString("marketplace_item_title"), rs.getBoolean("article_listed"));
+            return new Message(rs.getLong("id"), rs.getLong("sender_id"), rs.getString("body"),
+                    rs.getTimestamp("sent_at").toInstant(), article);
+        }, conversationId, cursor);
     }
 
     @Transactional
-    public void send(long conversationId, long actorId, String body) {
+    public void send(long conversationId, long actorId, String body, Long itemId) {
         requireParticipant(conversationId, actorId, true);
-        jdbc.update("INSERT INTO conversation_messages (conversation_id, sender_id, body) VALUES (?, ?, ?)",
-                conversationId, actorId, body.strip());
+        String title = null;
+        if (itemId != null) {
+            title = jdbc.queryForList("""
+                    SELECT item.title
+                    FROM conversations c
+                    JOIN marketplace_items item ON item.seller_id = c.owner_id
+                    WHERE c.id = ? AND item.id = ?
+                    """, String.class, conversationId, itemId).stream().findFirst()
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                            "Cette annonce ne peut pas être jointe à cette conversation."));
+        }
+        insertMessage(conversationId, actorId, body.strip(), itemId, title);
+    }
+
+    private void insertMessage(long conversationId, long actorId, String body, Long itemId, String title) {
+        jdbc.update("""
+                INSERT INTO conversation_messages (conversation_id, sender_id, body,
+                    marketplace_item_id, marketplace_item_title)
+                VALUES (?, ?, ?, ?, ?)
+                """, conversationId, actorId, body, itemId, title);
     }
 
     @Transactional

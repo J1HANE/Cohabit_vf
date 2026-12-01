@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { AppButton, HouseholdMemberAvatar } from '../../components/shared/SharedComponents';
 import { useAuth } from '../../context/AuthContext';
 import { apiFetch } from '../../services/api';
@@ -74,6 +74,9 @@ function GroupInfo({ endpoint, name, userId }) {
 }
 
 function Thread({ endpoint, userId, conversation, group }) {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const articleId = group ? null : searchParams.get('article');
+  const [articleResult, setArticleResult] = useState(null);
   const [messages, setMessages] = useState(null);
   const [hasOlder, setHasOlder] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
@@ -86,9 +89,37 @@ function Thread({ endpoint, userId, conversation, group }) {
   const unreadThrough = useRef(0);
   const markedThrough = useRef(0);
   const pane = useRef(null);
+  const composer = useRef(null);
   const followLatest = useRef(true);
   const [refresh, setRefresh] = useState(0);
   const url = `${endpoint}/messages`;
+  const validArticle = /^[1-9]\d*$/.test(articleId || '');
+  const articleLoaded = articleResult?.requestedId === articleId;
+  const attachment = articleLoaded ? articleResult.item : null;
+
+  useEffect(() => {
+    if (!validArticle) return;
+    const controller = new AbortController();
+    readJson(`/api/marketplace/${articleId}`, controller.signal)
+      .then((item) => {
+        if (!controller.signal.aborted) setArticleResult({ requestedId: articleId, item });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setArticleResult({ requestedId: articleId, item: null });
+      });
+    return () => controller.abort();
+  }, [articleId, validArticle]);
+
+  function chooseArticle(id) {
+    setActionError('');
+    setSearchParams((params) => {
+      const next = new URLSearchParams(params);
+      if (id) next.set('article', id);
+      else next.delete('article');
+      return next;
+    }, { replace: true });
+    composer.current?.focus();
+  }
 
   useEffect(() => poll(async (signal) => {
     try {
@@ -136,15 +167,19 @@ function Thread({ endpoint, userId, conversation, group }) {
 
   async function send(event) {
     event.preventDefault();
-    if (!draft.trim() || sending) return;
+    if (!draft.trim() || sending || (articleId && !attachment)) return;
     setSending(true);
     setActionError('');
     try {
       const response = await apiFetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ body: draft.trim() }),
+        body: JSON.stringify({ body: draft.trim(), ...(attachment && { marketplaceItemId: attachment.id }) }),
       });
+      if (attachment && response.status === 400) {
+        setActionError('Cette annonce ne peut plus être jointe au message.');
+        return;
+      }
       if (!response.ok) throw new Error();
       setDraft('');
       followLatest.current = true;
@@ -184,6 +219,25 @@ function Thread({ endpoint, userId, conversation, group }) {
           {messages?.map((message) => (
             <li key={message.id} className={message.senderId === userId ? 'chat-mine' : ''}>
               {group && <strong className="chat-sender">{message.senderId === userId ? 'Vous' : message.senderName}</strong>}
+              {message.article && (
+                <div className="chat-article">
+                  <span className="chat-article-label">Annonce Marketplace</span>
+                  {message.article.listed ? (
+                    <>
+                      <Link to={`/marketplace?article=${message.article.id}`}>{message.article.title}</Link>
+                      <button className="chat-article-action" type="button" disabled={sending}
+                        onClick={() => chooseArticle(message.article.id)}>
+                        Répondre à propos de cette annonce
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <strong>{message.article.title}</strong>
+                      <span>Annonce indisponible</span>
+                    </>
+                  )}
+                </div>
+              )}
               <p>{message.body}</p>
               <time dateTime={message.sentAt}>{dateFormat.format(new Date(message.sentAt))}</time>
             </li>
@@ -192,10 +246,31 @@ function Thread({ endpoint, userId, conversation, group }) {
       </div>
       {actionError && <p role="alert" className="form-error">{actionError}</p>}
       {messages && (
-        <form className="chat-compose" onSubmit={send}>
-          <textarea className="app-form-textarea" rows={2} aria-label="Votre message" placeholder="Votre message…"
-            maxLength={2000} value={draft} disabled={sending} onChange={(event) => setDraft(event.target.value)} />
-          <AppButton type="submit" disabled={sending || !draft.trim()}>{sending ? 'Envoi…' : 'Envoyer'}</AppButton>
+        <form className="chat-composer" onSubmit={send}>
+          {articleId && (
+            <div className="chat-article chat-article-preview">
+              <div>
+                <span className="chat-article-label">Annonce jointe</span>
+                {attachment ? (
+                  <Link to={`/marketplace?article=${attachment.id}`}>{attachment.title}</Link>
+                ) : articleLoaded || !validArticle ? (
+                  <span role="alert">Annonce indisponible</span>
+                ) : (
+                  <span role="status">Chargement de l’annonce…</span>
+                )}
+              </div>
+              <button type="button" className="chat-article-action" onClick={() => chooseArticle(null)} disabled={sending}>
+                Retirer l’annonce
+              </button>
+            </div>
+          )}
+          <div className="chat-compose">
+            <textarea ref={composer} className="app-form-textarea" rows={2} aria-label="Votre message" placeholder="Votre message…"
+              maxLength={2000} value={draft} disabled={sending} onChange={(event) => setDraft(event.target.value)} />
+            <AppButton type="submit" disabled={sending || !draft.trim() || Boolean(articleId && !attachment)}>
+              {sending ? 'Envoi…' : 'Envoyer'}
+            </AppButton>
+          </div>
         </form>
       )}
     </section>
@@ -212,7 +287,10 @@ function InboxItem({ to, title, conversation, selected, fallback }) {
         )}
       </span>
       <small>{conversation.householdName}</small>
-      <span className="messages-preview">{conversation.lastMessage || fallback}</span>
+      <span className="messages-preview">
+        {conversation.lastArticleTitle && <strong>{conversation.lastArticleTitle} · </strong>}
+        {conversation.lastMessage || fallback}
+      </span>
     </Link>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { PageHeader, AppButton, Modal, EmptyState, HouseholdMemberAvatar } from '../../components/shared/SharedComponents';
 import { useAuth } from '../../context/AuthContext';
 import { useHousehold } from '../../context/HouseholdContext';
@@ -89,6 +89,8 @@ export default function Marketplace() {
   const { user } = useAuth();
   const { household } = useHousehold();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const detailId = searchParams.get('article');
   const fileInputRef = useRef(null);
 
   const [activeTab, setActiveTab] = useState('browse'); // 'browse' | 'mine'
@@ -104,7 +106,10 @@ export default function Marketplace() {
   const [maxPrice, setMaxPrice] = useState('');
 
   // Detail Modal
-  const [detailItem, setDetailItem] = useState(null);
+  const [detail, setDetail] = useState(null);
+  const [detailFailure, setDetailFailure] = useState(null);
+  const detailItem = detail && String(detail.id) === detailId ? detail : null;
+  const detailError = detailFailure?.id === detailId ? detailFailure.message : '';
   const [detailPhotoIndex, setDetailPhotoIndex] = useState(0);
   const [contacting, setContacting] = useState(false);
   const [contactError, setContactError] = useState('');
@@ -159,6 +164,39 @@ export default function Marketplace() {
     loadItems();
   }, [loadItems]);
 
+  useEffect(() => {
+    if (!/^[1-9]\d*$/.test(detailId || '')) return;
+    const controller = new AbortController();
+    apiFetch(`/api/marketplace/${detailId}`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error('Cette annonce est indisponible.');
+        return response.json();
+      })
+      .then((item) => {
+        if (controller.signal.aborted) return;
+        setDetail(item);
+        setDetailPhotoIndex(0);
+        setDetailFailure(null);
+        setContactError('');
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setDetailFailure({ id: detailId, message: 'Impossible d’ouvrir cette annonce.' });
+        }
+      });
+    return () => controller.abort();
+  }, [detailId]);
+
+  function closeDetails() {
+    setDetail(null);
+    setDetailFailure(null);
+    setSearchParams((params) => {
+      const next = new URLSearchParams(params);
+      next.delete('article');
+      return next;
+    }, { replace: true });
+  }
+
   const openCreateModal = () => {
     setEditingItem(null);
     setFormData({
@@ -192,7 +230,7 @@ export default function Marketplace() {
     setExistingPhotoIds(item.photoIds || []);
     setNewPhotos([]);
     setFormError('');
-    setDetailItem(null);
+    closeDetails();
     setShowFormModal(true);
   };
 
@@ -281,7 +319,7 @@ export default function Marketplace() {
       if (!res.ok) throw new Error('Impossible de modifier le statut.');
       const updated = await res.json();
       if (detailItem && detailItem.id === itemId) {
-        setDetailItem(updated);
+        setDetail(updated);
       }
       await loadItems();
     } catch (err) {
@@ -294,7 +332,7 @@ export default function Marketplace() {
     try {
       const res = await apiFetch(`/api/marketplace/${itemId}`, { method: 'DELETE' });
       if (!res.ok) throw new Error('Impossible de supprimer cet article.');
-      setDetailItem(null);
+      closeDetails();
       await loadItems();
     } catch (err) {
       alert(err.message);
@@ -309,7 +347,7 @@ export default function Marketplace() {
       const res = await apiFetch(`/api/conversations/marketplace/${item.id}`, { method: 'POST' });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Impossible d’ouvrir la conversation avec le vendeur.');
-      navigate(`/messages/${data.id}`);
+      navigate(`/messages/${data.id}?article=${item.id}`);
     } catch (err) {
       setContactError(err.message);
       setContacting(false);
@@ -482,9 +520,14 @@ export default function Marketplace() {
                 key={item.id}
                 className="marketplace-card"
                 onClick={() => {
-                  setDetailItem(item);
+                  setDetail(item);
                   setDetailPhotoIndex(0);
                   setContactError('');
+                  setSearchParams((params) => {
+                    const next = new URLSearchParams(params);
+                    next.set('article', item.id);
+                    return next;
+                  }, { replace: true });
                 }}
               >
                 <div className="mp-card-media">
@@ -547,10 +590,16 @@ export default function Marketplace() {
 
       {/* Item Detail Modal */}
       <Modal
-        isOpen={Boolean(detailItem)}
-        onClose={() => setDetailItem(null)}
+        isOpen={Boolean(detailId)}
+        onClose={closeDetails}
         title={detailItem?.title || 'Détails de l’article'}
       >
+        {(detailError || (detailId && !/^[1-9]\d*$/.test(detailId))) && (
+          <p className="form-error" role="alert">{detailError || 'Cette annonce est indisponible.'}</p>
+        )}
+        {!detailItem && !detailError && /^[1-9]\d*$/.test(detailId || '') && (
+          <p role="status">Chargement de l’annonce…</p>
+        )}
         {detailItem && (
           <div className="mp-detail-content">
             {/* Gallery */}
