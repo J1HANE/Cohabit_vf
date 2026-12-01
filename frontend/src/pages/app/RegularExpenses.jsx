@@ -4,6 +4,7 @@ import { AppButton, PageHeader } from '../../components/shared/SharedComponents'
 import { useHousehold } from '../../context/HouseholdContext';
 import { apiFetch } from '../../services/api';
 import { EXPENSE_CATEGORIES } from './expenseCategories';
+import { createMonthlyReportCsv } from './monthlyReportExport';
 import './RegularExpenses.css';
 
 const API = '/api/expense-automation';
@@ -93,6 +94,27 @@ export default function RegularExpenses() {
   const selectedReport = data?.reports.find((report) => String(report.id) === reportId) || data?.reports[0];
   const today = localDate();
 
+  function exportReport() {
+    if (!selectedReport) return;
+    setError('');
+    try {
+      const content = createMonthlyReportCsv(selectedReport, household?.name);
+      const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      try {
+        link.href = url;
+        link.download = `cohabit-monthly-report-${selectedReport.period.slice(0, 7)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+      } finally {
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } catch {
+      setError('Could not export the report. Please try again.');
+    }
+  }
+
   return (
     <div className="regular-expenses page-fade">
       <PageHeader title="Recurring expenses" subtitle="Rent, Internet and monthly bills"
@@ -180,10 +202,15 @@ export default function RegularExpenses() {
         <div className="regular-section-heading">
           <h2>Monthly reports</h2>
           {data?.reports.length > 0 && (
-            <select className="app-form-select regular-report-select" aria-label="Report month"
-              value={selectedReport?.id || ''} onChange={(event) => setReportId(event.target.value)}>
-              {data.reports.map((report) => <option key={report.id} value={report.id}>{month(report.period)}</option>)}
-            </select>
+            <div className="regular-report-actions">
+              <select className="app-form-select regular-report-select" aria-label="Report month"
+                value={selectedReport?.id || ''} onChange={(event) => setReportId(event.target.value)}>
+                {data.reports.map((report) => <option key={report.id} value={report.id}>{month(report.period)}</option>)}
+              </select>
+              <AppButton variant="ghost" size="sm" onClick={exportReport} disabled={!selectedReport}>
+                Export CSV
+              </AppButton>
+            </div>
           )}
         </div>
         <p>A report is generated at the start of each month from the previous month’s recorded expenses. Pending bills appear under “To pay”.</p>

@@ -60,6 +60,12 @@
 .regular-report-select {
   max-width: 16rem;
 }
+.regular-report-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
 .regular-expenses .regular-report-total {
   color: #a8d5c4;
   font-size: 1.3rem;
