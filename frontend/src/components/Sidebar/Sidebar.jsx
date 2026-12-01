@@ -11,6 +11,7 @@ const navItems = [
   { to: '/expenses', icon: '💰', label: 'Expenses' },
   { to: '/balances', icon: '⚖️', label: 'Balances' },
   { to: '/tasks', icon: '🧹', label: 'Tasks' },
+  { to: '/incidents', icon: '🛠️', label: 'Incidents' },
   { to: '/shopping', icon: '🛒', label: 'Shopping' },
   { to: '/marketplace', icon: '🏷️', label: 'Marketplace' },
   { to: '/household/search', icon: '🔎', label: 'Colocations' },

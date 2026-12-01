@@ -13,6 +13,7 @@ import ExpenseNew from './pages/app/ExpenseNew';
 import ExpenseDetail from './pages/app/ExpenseDetail';
 import Tasks from './pages/app/Tasks';
 import TaskNew from './pages/app/TaskNew';
+import Incidents from './pages/app/Incidents';
 import Balances from './pages/app/Balances';
 import Settlements from './pages/app/Settlements';
 import SettlementNew from './pages/app/SettlementNew';
@@ -79,6 +80,7 @@ function App() {
               <Route path="tasks" element={<Tasks />} />
               <Route path="tasks/new" element={<TaskNew />} />
               <Route path="tasks/:id/edit" element={<TaskNew />} />
+              <Route path="incidents" element={<Incidents />} />
               <Route path="balances" element={<Balances />} />
               <Route path="settlements" element={<Settlements />} />
               <Route path="settlements/new" element={<SettlementNew />} />
