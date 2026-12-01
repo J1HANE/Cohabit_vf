@@ -79,6 +79,7 @@ export default function ListingSettings() {
       bedrooms: form.bedrooms && !isNaN(Number(form.bedrooms)) ? Number(form.bedrooms) : null,
       contactEmail: form.contactEmail?.trim() || null,
       contactPhone: form.contactPhone?.trim() || null,
+      description: form.description?.trim() || null,
       published: Boolean(form.published),
       hideContact: Boolean(form.hideContact),
       photoIds: form.photoIds || [],
@@ -126,6 +127,17 @@ export default function ListingSettings() {
                 </label>
               ))}
             </div>
+            <label className="app-form-group">
+              <span className="app-form-label">Description du foyer</span>
+              <textarea className="app-form-textarea" rows={6} maxLength={5000}
+                placeholder="Présentez le logement, les espaces communs, les équipements et la vie au sein du foyer…"
+                value={form.description || ''}
+                onChange={(event) => setForm({ ...form, description: event.target.value })} />
+              <span>Cette description apparaît sur la fiche détaillée du foyer.</span>
+            </label>
+            {form.published && (
+              <Link to={`/household/search/${form.householdId}`}>Consulter la fiche du foyer</Link>
+            )}
             <p>Les personnes intéressées pourront vous écrire dans la messagerie Cohabit.</p>
             <label className="listing-publish">
               <input type="checkbox" checked={form.hideContact}
