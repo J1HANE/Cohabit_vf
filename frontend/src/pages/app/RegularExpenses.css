@@ -1,0 +1,67 @@
+.regular-expenses {
+  display: grid;
+  gap: 1.25rem;
+}
+.regular-expenses h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.7rem;
+}
+.regular-expenses .app-card > p,
+.regular-form > p {
+  color: #b8c6cd;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+.regular-section-heading,
+.regular-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.regular-section-heading h2 {
+  margin: 0;
+}
+.regular-list {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+}
+.regular-list li {
+  padding: 0.9rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.regular-list li > div {
+  display: grid;
+  gap: 0.3rem;
+  overflow-wrap: anywhere;
+}
+.regular-list li > div > span {
+  color: #b8c6cd;
+  font-size: 0.85rem;
+}
+.regular-form {
+  margin-top: 1rem;
+  border: 1px solid rgba(168, 213, 196, 0.4);
+  border-radius: 1rem;
+  padding: 1rem;
+}
+.regular-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
+}
+.regular-active {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.regular-report-select {
+  max-width: 16rem;
+}
+.regular-expenses .regular-report-total {
+  color: #a8d5c4;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
