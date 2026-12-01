@@ -15,6 +15,8 @@ import {
   calculateBalances,
   MOCK_SETTLEMENTS,
 } from '../../data/mockData';
+import { parseTaskDueDate } from '../../data/taskDates';
+import { useCurrentDay } from '../../hooks/useCurrentDay';
 import './Dashboard.css';
 import { apiFetch } from '../../services/api';
 
@@ -22,6 +24,7 @@ export default function Dashboard() {
   const { user } = useAuth();
   const { household, members, getMemberById } = useHousehold();
   const navigate = useNavigate();
+  const today = useCurrentDay();
 
   const [shopping, setShopping] = useState([]);
   const [tasks, setTasks] = useState([]);
@@ -104,10 +107,7 @@ export default function Dashboard() {
   const shoppingPending = shopping.filter((s) => !s.purchased).length;
 
   const todayTasks = tasks.filter(
-    (t) =>
-      t.status === 'pending' &&
-      t.due_date &&
-      new Date(t.due_date).toDateString() === new Date().toDateString()
+    (task) => task.status === 'pending' && parseTaskDueDate(task.due_date)?.getTime() === today
   );
 
   const recentExpenses = expenses.slice(0, 3);
@@ -240,6 +240,7 @@ export default function Dashboard() {
                   <TaskCard
                     key={task.id}
                     task={task}
+                    today={today}
                     assignee={getMemberById(task.assigned_user_id)}
                     onComplete={toggleTask}
                     canComplete={Number(task.assigned_user_id) === Number(user?.id)}

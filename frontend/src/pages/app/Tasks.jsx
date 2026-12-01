@@ -9,10 +9,26 @@ import {
   EmptyState,
 } from '../../components/shared/SharedComponents';
 import SpinWheel from '../../components/SpinWheel/SpinWheel';
+import { parseTaskDueDate } from '../../data/taskDates';
+import { useCurrentDay } from '../../hooks/useCurrentDay';
 import { apiFetch } from '../../services/api';
 import './Tasks.css';
 
-const TABS = ['Today', 'Upcoming', 'Completed'];
+const EMPTY_DESCRIPTIONS = {
+  Today: 'No tasks due today. Enjoy your free time!',
+  Upcoming: 'No upcoming tasks scheduled.',
+  Overdue: 'No overdue tasks.',
+  Completed: 'Complete some tasks to see them here.',
+};
+
+function normalizeTask(task) {
+  return {
+    ...task,
+    due_date: task.dueDate,
+    status: (task.status || 'pending').toLowerCase(),
+    assigned_user_id: task.assignedUserId,
+  };
+}
 
 export default function Tasks() {
   const navigate = useNavigate();
@@ -27,31 +43,23 @@ export default function Tasks() {
   useEffect(() => {
     apiFetch('http://localhost:8081/api/tasks')
       .then(res => res.json())
-      .then(data => {
-        // Map backend properties to frontend if necessary, or just set it
-        // The backend uses camelCase (dueDate) but frontend uses snake_case (due_date) in some places.
-        // Wait, MOCK_TASKS had due_date. We can map it.
-        const mappedData = data.map(t => ({
-          ...t,
-          due_date: t.dueDate,
-          status: (t.status || 'pending').toLowerCase(),
-          assigned_user_id: t.assignedUserId,
-        }));
-        setTasks(mappedData);
-      })
+      .then(data => setTasks(data.map(normalizeTask)))
       .catch(err => console.error("Failed to fetch tasks", err));
   }, []);
 
-  const today = new Date().toDateString();
-
-  const filteredTasks = tasks.filter((t) => {
-    if (activeTab === 'Today')
-      return t.status === 'pending' && new Date(t.due_date).toDateString() === today;
-    if (activeTab === 'Upcoming')
-      return t.status === 'pending' && new Date(t.due_date).toDateString() !== today;
-    if (activeTab === 'Completed') return t.status === 'completed';
-    return true;
-  });
+  const today = useCurrentDay();
+  const tasksByTab = { Today: [], Upcoming: [], Overdue: [], Completed: [] };
+  for (const task of tasks) {
+    if (task.status === 'completed') {
+      tasksByTab.Completed.push(task);
+    } else if (task.status === 'pending') {
+      const dueDay = parseTaskDueDate(task.due_date)?.getTime();
+      if (dueDay === today) tasksByTab.Today.push(task);
+      else if (dueDay < today) tasksByTab.Overdue.push(task);
+      else tasksByTab.Upcoming.push(task);
+    }
+  }
+  const filteredTasks = tasksByTab[activeTab];
 
   const toggleTask = (id) => {
     const taskToUpdate = tasks.find(t => t.id === id);
@@ -60,18 +68,13 @@ export default function Tasks() {
     if (Number(taskToUpdate.assigned_user_id) !== Number(user?.id)) return;
 
     apiFetch(`http://localhost:8081/api/tasks/${id}/complete`, { method: 'POST' })
-    .then(res => res.json())
+    .then(res => {
+      if (!res.ok) throw new Error(`Task update failed (${res.status})`);
+      return res.json();
+    })
     .then(updatedTask => {
       setTasks((prev) =>
-        prev.map((t) =>
-          t.id === id ? {
-            ...t,
-            ...updatedTask,
-            status: updatedTask.status,
-            due_date: updatedTask.dueDate,
-            assigned_user_id: updatedTask.assignedUserId
-          } : t
-        )
+        prev.map((task) => task.id === id ? { ...task, ...normalizeTask(updatedTask) } : task)
       );
     })
     .catch(err => console.error("Failed to update task", err));
@@ -143,17 +146,13 @@ export default function Tasks() {
 
       {/* Tab bar */}
       <div className="filter-tabs" style={{ marginBottom: '1.25rem' }}>
-        {TABS.map((tab) => {
-          const count = tasks.filter((t) => {
-            if (tab === 'Today') return t.status === 'pending' && new Date(t.due_date).toDateString() === today;
-            if (tab === 'Upcoming') return t.status === 'pending' && new Date(t.due_date).toDateString() !== today;
-            if (tab === 'Completed') return t.status === 'completed';
-            return false;
-          }).length;
+        {Object.entries(tasksByTab).map(([tab, tabTasks]) => {
+          const count = tabTasks.length;
           return (
             <button
               key={tab}
               className={`filter-tab${activeTab === tab ? ' active' : ''}`}
+              aria-pressed={activeTab === tab}
               onClick={() => setActiveTab(tab)}
             >
               {tab}
@@ -171,13 +170,7 @@ export default function Tasks() {
           <EmptyState
             icon={activeTab === 'Completed' ? '📋' : '✅'}
             title={activeTab === 'Completed' ? 'No completed tasks yet' : 'All clear!'}
-            description={
-              activeTab === 'Today'
-                ? 'No tasks due today. Enjoy your free time!'
-                : activeTab === 'Upcoming'
-                ? 'No upcoming tasks scheduled.'
-                : 'Complete some tasks to see them here.'
-            }
+            description={EMPTY_DESCRIPTIONS[activeTab]}
             action={
               activeTab !== 'Completed' && (
                 <AppButton
@@ -196,6 +189,7 @@ export default function Tasks() {
             <TaskCard
               key={task.id}
               task={task}
+              today={today}
               assignee={getMemberById(task.assigned_user_id)}
               canComplete={Number(task.assigned_user_id) === Number(user?.id)}
               canEdit={task.createdById == null || Number(task.createdById) === Number(user?.id)}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { parseTaskDueDate } from '../../data/taskDates';
 import './SharedComponents.css';
 
 /* ── HouseholdMemberAvatar ── */
@@ -77,15 +78,21 @@ export function ExpenseCard({ expense, payer, onClick, onEdit, details }) {
 }
 
 /* ── TaskCard ── */
-export function TaskCard({ task, assignee, onComplete, onReassign, onEdit, canComplete = true, canEdit = true }) {
-  const isOverdue = task.due_date && new Date(task.due_date) < new Date() && task.status !== 'completed';
-  const isToday = task.due_date && new Date(task.due_date).toDateString() === new Date().toDateString();
+export function TaskCard({ task, today, assignee, onComplete, onReassign, onEdit, canComplete = true, canEdit = true }) {
+  const dueDate = parseTaskDueDate(task.due_date);
+  const dueDay = dueDate?.getTime();
+  const isToday = dueDay === today;
+  const isOverdue = dueDay < today && task.status !== 'completed';
+  let dueLabel = 'No due date';
+  if (isToday) dueLabel = 'Due today';
+  else if (isOverdue) dueLabel = 'Overdue';
+  else if (dueDate) dueLabel = `Due ${dueDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
 
   return (
     <div className={`task-card${task.status === 'completed' ? ' completed' : ''}`}>
       <button
         className={`task-check${task.status === 'completed' ? ' checked' : ''}`}
-        onClick={(e) => { e.stopPropagation(); onComplete && onComplete(task.id); }}
+        onClick={(e) => { e.stopPropagation(); onComplete?.(task.id); }}
         disabled={!canComplete || task.status === 'completed'}
         aria-label="Mark complete"
       >
@@ -96,7 +103,7 @@ export function TaskCard({ task, assignee, onComplete, onReassign, onEdit, canCo
         <span className="task-card-meta">
           {assignee?.name || 'Unassigned'} &bull;{' '}
           <span className={isOverdue ? 'text-danger' : isToday ? 'text-warning' : ''}>
-            {isToday ? 'Due today' : isOverdue ? 'Overdue' : `Due ${new Date(task.due_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`}
+            {dueLabel}
           </span>
         </span>
       </div>
