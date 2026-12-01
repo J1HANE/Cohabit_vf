@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PageHeader, AppButton } from '../../components/shared/SharedComponents';
 import { useNotifications } from '../../context/NotificationContext';
@@ -42,8 +42,12 @@ function getIcon(type) {
 
 export default function Notifications() {
   const navigate = useNavigate();
-  const { notifications, unreadCount, markAsRead, markAllAsRead, loading, error } = useNotifications();
+  const { notifications, unreadCount, markAsRead, markAllAsRead, loading, error, fetchNotifications } = useNotifications();
   const [filter, setFilter] = useState('all'); // 'all' | 'unread'
+
+  useEffect(() => {
+    fetchNotifications();
+  }, [fetchNotifications]);
 
   const filtered = notifications.filter((n) => {
     if (filter === 'unread') return !n.isRead;
@@ -93,8 +97,11 @@ export default function Notifications() {
 
       {/* Notifications list */}
       <div className="notifications-list">
-        {error && notifications.length === 0 ? (
-          <div className="notifications-loading">{error}</div>
+        {error && !loading && notifications.length === 0 ? (
+          <div className="notifications-loading">
+            <p role="alert">{error}</p>
+            <AppButton variant="ghost" onClick={fetchNotifications}>Réessayer</AppButton>
+          </div>
         ) : loading && notifications.length === 0 ? (
           <div className="notifications-loading">
             <p>Chargement des notifications...</p>

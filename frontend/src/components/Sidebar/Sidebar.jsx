@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useHousehold } from '../../context/HouseholdContext';
 import { useNotifications } from '../../context/NotificationContext';
-import NotificationPopup from '../NotificationPopup/NotificationPopup';
 import './Sidebar.css';
 
 const navItems = [
@@ -17,13 +16,13 @@ const navItems = [
   { to: '/household/search', icon: '🔎', label: 'Colocations' },
   { to: '/messages', icon: '✉️', label: 'Messages' },
   { to: '/complaints', icon: '⚑', label: 'Réclamations' },
+  { to: '/notifications', icon: '🔔', label: 'Notifications' },
 ];
 
 export default function Sidebar({ onClose }) {
   const { user, logout } = useAuth();
   const { household } = useHousehold();
   const { unreadCount } = useNotifications();
-  const [showNotifications, setShowNotifications] = useState(false);
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -61,32 +60,18 @@ export default function Sidebar({ onClose }) {
               `sidebar-nav-item${isActive ? ' active' : ''}`
             }
             onClick={onClose}
+            aria-label={item.label}
           >
-            <span className="nav-item-icon">{item.icon}</span>
+            <span className="nav-item-icon" aria-hidden="true">{item.icon}</span>
             <span className="nav-item-label">{item.label}</span>
+            {item.to === '/notifications' && unreadCount > 0 && (
+              <span className="sidebar-unread-pill">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
           </NavLink>
         ))}
-
-        <button
-          type="button"
-          className={`sidebar-nav-item sidebar-notification-btn${showNotifications ? ' active' : ''}`}
-          onClick={() => setShowNotifications(!showNotifications)}
-          aria-label="Ouvrir les notifications"
-        >
-          <span className="nav-item-icon">🔔</span>
-          <span className="nav-item-label">Notifications</span>
-          {unreadCount > 0 && (
-            <span className="sidebar-unread-pill">
-              {unreadCount > 99 ? '99+' : unreadCount}
-            </span>
-          )}
-        </button>
       </nav>
-
-      <NotificationPopup
-        isOpen={showNotifications}
-        onClose={() => setShowNotifications(false)}
-      />
 
       {/* Bottom section */}
       <div className="sidebar-bottom">

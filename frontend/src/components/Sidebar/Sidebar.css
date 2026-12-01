@@ -120,14 +120,6 @@
   color: #a8d5c4;
 }
 
-.sidebar-notification-btn {
-  background: none;
-  border: none;
-  width: 100%;
-  font-family: inherit;
-  text-align: left;
-}
-
 .sidebar-unread-pill {
   margin-left: auto;
   background: #a8d5c4;
