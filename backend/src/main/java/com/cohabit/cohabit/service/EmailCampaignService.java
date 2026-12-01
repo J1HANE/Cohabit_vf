@@ -174,8 +174,8 @@ public class EmailCampaignService {
                 "<div style=\"color:#61716b;font-size:14px;line-height:22px\">" + content + "</div>" +
                 "</td></tr>" +
                 "<tr><td style=\"padding:0 28px 24px;text-align:center;color:#87948f;font-size:11px;line-height:18px\">" +
-                "Vous recevez cet e-mail car vous êtes inscrit sur CoHabit.<br>" +
-                "<a href=\"#\" style=\"color:#52806f;text-decoration:underline\">Se désabonner</a>" +
+                "You are receiving this email because you signed up for CoHabit.<br>" +
+                "<a href=\"#\" style=\"color:#52806f;text-decoration:underline\">Unsubscribe</a>" +
                 "</td></tr>" +
                 "</table></td></tr></table></body></html>";
     }

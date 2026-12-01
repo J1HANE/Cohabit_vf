@@ -32,10 +32,10 @@ public class IncidentController {
     }
 
     public record CreateIncident(
-            @NotBlank(message = "Saisissez un titre.") @Size(max = 160, message = "Le titre est limité à 160 caractères.") String title,
-            @NotBlank(message = "Saisissez une description.") @Size(max = 4000, message = "La description est limitée à 4 000 caractères.") String description,
-            @NotNull(message = "Choisissez une catégorie.") Category category,
-            @NotNull(message = "Choisissez une priorité.") Priority priority
+            @NotBlank(message = "Enter a title.") @Size(max = 160, message = "The title must not exceed 160 characters.") String title,
+            @NotBlank(message = "Enter a description.") @Size(max = 4000, message = "The description must not exceed 4,000 characters.") String description,
+            @NotNull(message = "Choose a category.") Category category,
+            @NotNull(message = "Choose a priority.") Priority priority
     ) {}
 
     public record UpdateStatus(@NotNull(message = "Choisissez un statut.") Status status) {}
@@ -68,7 +68,7 @@ public class IncidentController {
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, String>> handleUnreadableBody() {
-        return ResponseEntity.badRequest().body(Map.of("error", "Les données de l’incident sont invalides."));
+        return ResponseEntity.badRequest().body(Map.of("error", "The incident data is invalid."));
     }
 
     @ExceptionHandler(ResponseStatusException.class)

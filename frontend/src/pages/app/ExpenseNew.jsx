@@ -43,7 +43,7 @@ export default function ExpenseNew() {
     apiFetch(`http://localhost:8081/api/expenses/${id}`)
       .then(async (response) => {
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || 'Dépense introuvable.');
+        if (!response.ok) throw new Error(data.error || 'Expense not found.');
         setForm({
           label: data.label || '',
           category: getExpenseCategory(data.category),
@@ -120,7 +120,7 @@ export default function ExpenseNew() {
     if (!selected) return;
 
     if (selected.size > 10 * 1024 * 1024) {
-      setErrors((prev) => ({ ...prev, file: 'Le fichier ne doit pas dépasser 10 Mo.' }));
+      setErrors((prev) => ({ ...prev, file: 'The file must not exceed 10 MB.' }));
       return;
     }
 
@@ -174,7 +174,7 @@ export default function ExpenseNew() {
 
         if (!uploadRes.ok) {
           const uploadErr = await uploadRes.json().catch(() => ({}));
-          throw new Error(uploadErr.error || "Échec de l'envoi du justificatif");
+          throw new Error(uploadErr.error || "Receipt upload failed");
         }
 
         const uploadData = await uploadRes.json();
@@ -216,16 +216,16 @@ export default function ExpenseNew() {
     }
   };
 
-  if (loadingExpense) return <div className="page-fade" style={{ padding: '2rem' }}>Chargement...</div>;
+  if (loadingExpense) return <div className="page-fade" style={{ padding: '2rem' }}>Loading...</div>;
   if (id && createdById !== null && Number(createdById) !== Number(user?.id)) {
-    return <div className="page-fade"><PageHeader title="Accès refusé" /><p>Seul le créateur peut modifier cette dépense.</p></div>;
+    return <div className="page-fade"><PageHeader title="Access denied" /><p>Only the creator can edit this expense.</p></div>;
   }
 
   return (
     <div className="expense-new-page page-fade">
       <PageHeader
-        title={id ? 'Modifier la dépense' : 'Add Expense'}
-        subtitle={id ? 'Mettre à jour les détails de cette dépense' : 'Record a new household expense'}
+        title={id ? 'Edit expense' : 'Add Expense'}
+        subtitle={id ? 'Update this expense' : 'Record a new household expense'}
         action={
           <AppButton variant="ghost" size="md" onClick={() => navigate(id ? `/expenses/${id}` : '/expenses')}>
             Cancel
@@ -237,7 +237,7 @@ export default function ExpenseNew() {
         <form onSubmit={handleSubmit} className="app-form">
           {!id && (
             <AppButton variant="ghost" onClick={() => navigate('/expenses/regular')}>
-              Sélectionner une dépense régulière
+              Select a recurring expense
             </AppButton>
           )}
           {/* Emoji + Name row */}
@@ -333,11 +333,11 @@ export default function ExpenseNew() {
             </div>
           </div>
 
-          {/* Receipt / Justificatif (optional) */}
+          {/* Receipt / Receipt (optional) */}
           <div className="app-form-group">
             <div className="receipt-upload-header">
-              <label className="app-form-label">Justificatif (reçu, facture...)</label>
-              <span className="app-form-optional">Facultatif</span>
+              <label className="app-form-label">Attachment (receipt, invoice...)</label>
+              <span className="app-form-optional">Optional</span>
             </div>
 
             <input
@@ -353,15 +353,15 @@ export default function ExpenseNew() {
               <label htmlFor="expense-receipt-input" className="receipt-upload-dropzone">
                 <div className="receipt-upload-icon">📎</div>
                 <div className="receipt-upload-text">
-                  <span className="receipt-upload-title">Ajouter un justificatif</span>
-                  <span className="receipt-upload-sub">Photo ou PDF jusqu'à 10 Mo</span>
+                  <span className="receipt-upload-title">Add a receipt</span>
+                  <span className="receipt-upload-sub">Photo or PDF up to 10 MB</span>
                 </div>
               </label>
             ) : (
               <div className="receipt-preview-card">
                 {filePreview ? (
                   <div className="receipt-preview-img-box">
-                    <img src={filePreview} alt="Aperçu justificatif" className="receipt-preview-img" />
+                    <img src={filePreview} alt="Receipt preview" className="receipt-preview-img" />
                   </div>
                 ) : (
                   <div className="receipt-preview-icon">📄</div>
@@ -376,8 +376,8 @@ export default function ExpenseNew() {
                   type="button"
                   onClick={handleRemoveFile}
                   className="receipt-preview-remove"
-                  title="Supprimer ce justificatif"
-                  aria-label="Supprimer ce justificatif"
+                  title="Remove receipt"
+                  aria-label="Remove receipt"
                 >
                   ✕
                 </button>

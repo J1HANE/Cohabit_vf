@@ -11,15 +11,15 @@ const localDate = () => new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit',
 }).format(new Date());
 const emptyForm = () => ({ label: '', amount: '', category: 'RENT', nextDue: localDate(), active: true });
-const money = (value) => new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD' }).format(value);
-const date = (value) => new Date(`${value}T12:00:00`).toLocaleDateString('fr-MA');
-const month = (value) => new Date(`${value}T12:00:00`).toLocaleDateString('fr-MA', { month: 'long', year: 'numeric' });
+const money = (value) => new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'MAD' }).format(value);
+const date = (value) => new Date(`${value}T12:00:00`).toLocaleDateString('en-GB');
+const month = (value) => new Date(`${value}T12:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 
 async function request(path, options = {}) {
   const response = await apiFetch(`${API}/${path}`, options);
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
-    throw new Error(data.error || data.message || 'Impossible de joindre le serveur.');
+    throw new Error(data.error || data.message || 'Could not connect to the server.');
   }
   const text = await response.text();
   return text ? JSON.parse(text) : null;
@@ -78,7 +78,7 @@ export default function RegularExpenses() {
   }
 
   async function pay(bill) {
-    if (!window.confirm(`Confirmer que vous avez payé ${money(bill.amount)} pour « ${bill.label} » ? La dépense sera répartie à parts égales entre les membres actuels du foyer.`)) return;
+    if (!window.confirm(`Confirm that you paid ${money(bill.amount)} for “ ${bill.label} ”? The expense will be split equally among current household members.`)) return;
     setBusy(true);
     setError('');
     try {
@@ -95,108 +95,108 @@ export default function RegularExpenses() {
 
   return (
     <div className="regular-expenses page-fade">
-      <PageHeader title="Dépenses régulières" subtitle="Loyer, Internet et charges mensuelles"
-        action={<AppButton variant="ghost" onClick={() => navigate('/expenses')}>Toutes les dépenses</AppButton>} />
+      <PageHeader title="Recurring expenses" subtitle="Rent, Internet and monthly bills"
+        action={<AppButton variant="ghost" onClick={() => navigate('/expenses')}>All expenses</AppButton>} />
       {error && <p className="form-error" role="alert">{error}</p>}
-      {!data && !error && <p role="status">Chargement…</p>}
+      {!data && !error && <p role="status">Loading…</p>}
       <section className="app-card">
         <div className="regular-section-heading">
-          <h2>Charges régulières</h2>
-          <AppButton onClick={() => setForm(emptyForm())} disabled={busy}>Ajouter une dépense régulière</AppButton>
+          <h2>Recurring bills</h2>
+          <AppButton onClick={() => setForm(emptyForm())} disabled={busy}>Add a recurring expense</AppButton>
         </div>
-        <p>Les échéances sont créées trois jours avant leur date limite. Les jours absents d’un mois sont ramenés au dernier jour du mois.</p>
-        {data?.plans.length === 0 && <p>Aucune charge régulière configurée.</p>}
+        <p>Bills are created three days before they are due. Dates that do not exist in a month use its last day.</p>
+        {data?.plans.length === 0 && <p>No recurring bills configured.</p>}
         <ul className="regular-list">
           {data?.plans.map((plan) => (
             <li key={plan.id}>
               <div><strong>{plan.label}</strong>
-                <span>{money(plan.amount)} · {EXPENSE_CATEGORIES[plan.category]} · {plan.active ? `Prochaine échéance le ${date(plan.nextDue)}` : 'En pause'}</span>
+                <span>{money(plan.amount)} · {EXPENSE_CATEGORIES[plan.category]} · {plan.active ? `Next due date ${date(plan.nextDue)}` : 'Paused'}</span>
               </div>
               <AppButton variant="ghost" size="sm" disabled={busy}
-                onClick={() => setForm({ ...plan, nextDue: plan.nextDue < today ? today : plan.nextDue })}>Modifier</AppButton>
+                onClick={() => setForm({ ...plan, nextDue: plan.nextDue < today ? today : plan.nextDue })}>Edit</AppButton>
             </li>
           ))}
         </ul>
         {form && (
           <form className="app-form regular-form" onSubmit={save}>
-            <h3>{form.id ? 'Modifier la charge' : 'Nouvelle charge mensuelle'}</h3>
+            <h3>{form.id ? 'Edit recurring bill' : 'New monthly bill'}</h3>
             <label className="app-form-group">
-              <span className="app-form-label">Nom</span>
-              <input className="app-form-input" required maxLength={150} placeholder="Loyer, Internet…"
+              <span className="app-form-label">Name</span>
+              <input className="app-form-input" required maxLength={150} placeholder="Rent, Internet…"
                 value={form.label} onChange={(event) => setForm({ ...form, label: event.target.value })} />
             </label>
             <div className="regular-fields">
               <label className="app-form-group">
-                <span className="app-form-label">Montant mensuel (MAD)</span>
+                <span className="app-form-label">Monthly amount (MAD)</span>
                 <input className="app-form-input" type="number" min="0.01" max="9999999999.99" step="0.01" required
                   value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} />
               </label>
               <label className="app-form-group">
-                <span className="app-form-label">Catégorie</span>
+                <span className="app-form-label">Category</span>
                 <select className="app-form-select" value={form.category}
                   onChange={(event) => setForm({ ...form, category: event.target.value })}>
                   {Object.entries(EXPENSE_CATEGORIES).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </label>
               <label className="app-form-group">
-                <span className="app-form-label">Prochaine échéance mensuelle</span>
+                <span className="app-form-label">Next monthly due date</span>
                 <input className="app-form-input" type="date" required min={today.slice(0, 7) + '-01'}
                   value={form.nextDue} onChange={(event) => setForm({ ...form, nextDue: event.target.value })} />
               </label>
             </div>
             <label className="regular-active">
               <input type="checkbox" checked={form.active} onChange={(event) => setForm({ ...form, active: event.target.checked })} />
-              Générer les prochaines échéances
+              Generate upcoming bills
             </label>
-            {form.id && <p>Les nouvelles conditions s’appliquent aux échéances à venir non payées. La pause arrête les prochaines générations. Les échéances déjà créées restent à payer.</p>}
+            {form.id && <p>Changes apply to upcoming unpaid bills. Pausing stops future generation. Existing bills remain payable.</p>}
             <div className="regular-section-heading">
-              <AppButton type="submit" disabled={busy}>{busy ? 'Enregistrement…' : 'Enregistrer'}</AppButton>
-              <AppButton variant="ghost" disabled={busy} onClick={() => setForm(null)}>Annuler</AppButton>
+              <AppButton type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</AppButton>
+              <AppButton variant="ghost" disabled={busy} onClick={() => setForm(null)}>Cancel</AppButton>
             </div>
           </form>
         )}
       </section>
 
       <section className="app-card">
-        <h2>À payer</h2>
-        <p>Sélectionnez une échéance après l’avoir payée. Vous serez enregistré comme payeur et le montant sera réparti à parts égales entre les membres actuels.</p>
-        {data?.bills.length === 0 && <p>Aucune échéance en attente.</p>}
+        <h2>To pay</h2>
+        <p>Select a bill after paying it. You will be recorded as the payer and its cost will be split equally among current members.</p>
+        {data?.bills.length === 0 && <p>No pending bills.</p>}
         <ul className="regular-list">
           {data?.bills.map((bill) => (
             <li key={bill.id}>
               <div><strong>{bill.label} · {money(bill.amount)}</strong>
                 <span className={bill.dueDate < today ? 'text-danger' : ''}>
-                  {bill.dueDate < today ? 'En retard · ' : ''}Échéance le {date(bill.dueDate)}
+                  {bill.dueDate < today ? 'Overdue · ' : ''}Due on {date(bill.dueDate)}
                 </span>
               </div>
-              <AppButton size="sm" onClick={() => pay(bill)} disabled={busy}>J’ai payé</AppButton>
+              <AppButton size="sm" onClick={() => pay(bill)} disabled={busy}>I paid this bill</AppButton>
             </li>
           ))}
         </ul>
-        <p>Rappel trois jours avant l’échéance, à l’échéance puis chaque semaine si elle reste impayée. Les parts à rembourser font l’objet d’un rappel après sept jours, puis chaque semaine.</p>
+        <p>Reminders are sent three days before the due date, on the due date and weekly while unpaid. Outstanding shares receive a reminder after seven days, then weekly.</p>
       </section>
 
       <section className="app-card">
         <div className="regular-section-heading">
-          <h2>Récapitulatifs mensuels</h2>
+          <h2>Monthly reports</h2>
           {data?.reports.length > 0 && (
-            <select className="app-form-select regular-report-select" aria-label="Mois du récapitulatif"
+            <select className="app-form-select regular-report-select" aria-label="Report month"
               value={selectedReport?.id || ''} onChange={(event) => setReportId(event.target.value)}>
               {data.reports.map((report) => <option key={report.id} value={report.id}>{month(report.period)}</option>)}
             </select>
           )}
         </div>
-        <p>Un récapitulatif est généré au début de chaque mois, à partir des dépenses enregistrées du mois précédent. Les échéances en attente sont visibles dans « À payer ».</p>
-        {data?.reports.length === 0 && <p>Le premier récapitulatif sera disponible après le prochain traitement automatique.</p>}
+        <p>A report is generated at the start of each month from the previous month’s recorded expenses. Pending bills appear under “To pay”.</p>
+        {data?.reports.length === 0 && <p>The first report will be available after the next scheduled update.</p>}
         {selectedReport && (
           <>
-            <p className="regular-report-total">{money(selectedReport.total)} · {selectedReport.expenseCount} dépenses</p>
+            <p className="regular-report-total">{money(selectedReport.total)} · {selectedReport.expenseCount} expenses</p>
             <ul className="regular-list">
               {selectedReport.categories.map((entry) => (
                 <li key={entry.category}><span>{EXPENSE_CATEGORIES[entry.category] || entry.category}</span><strong>{money(entry.amount)}</strong></li>
               ))}
             </ul>
-            <p>Ce récapitulatif conserve les montants au moment de sa génération.</p>
+            <p>This report preserves the amounts recorded when it was generated.</p>
           </>
         )}
       </section>

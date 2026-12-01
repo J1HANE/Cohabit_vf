@@ -63,7 +63,7 @@ export default function AdminDashboard() {
                 <span className={`admin-status is-${complaint.status.toLowerCase()}`}>{complaint.status.replace('_', ' ')}</span>
                 <span className="admin-recent-complaint-subject">{complaint.subject}</span>
                 <span className="admin-recent-complaint-author">{complaint.userName}</span>
-                <span className="admin-recent-complaint-date">{complaint.createdAt ? new Date(complaint.createdAt).toLocaleDateString() : 'Just now'}</span>
+                <span className="admin-recent-complaint-date">{complaint.createdAt ? new Date(complaint.createdAt).toLocaleDateString('en-GB') : 'Just now'}</span>
               </Link>
             ))}
           </div>

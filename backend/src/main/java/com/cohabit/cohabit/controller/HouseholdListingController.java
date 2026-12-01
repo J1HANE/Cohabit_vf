@@ -63,7 +63,7 @@ public class HouseholdListingController {
         String message = exception.getBindingResult().getFieldErrors().stream()
                 .map(error -> error.getField() + " : " + error.getDefaultMessage())
                 .collect(java.util.stream.Collectors.joining(", "));
-        return ResponseEntity.badRequest().body(Map.of("error", message.isEmpty() ? "Paramètres d’annonce invalides" : message));
+        return ResponseEntity.badRequest().body(Map.of("error", message.isEmpty() ? "Invalid listing settings" : message));
     }
 
     @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)

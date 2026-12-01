@@ -130,7 +130,7 @@ export default function Expenses() {
         action={
           <div className="expense-section-actions">
             <AppButton variant="ghost" size="md" onClick={() => navigate('/expenses/regular')}>
-              Dépenses régulières et récapitulatifs
+              Recurring expenses and monthly reports
             </AppButton>
             <AppButton
               variant="primary"
@@ -214,12 +214,12 @@ export default function Expenses() {
         </div>
         <div className="expense-filter-fields">
           <label className="app-form-group">
-            <span className="app-form-label">Type de dépense</span>
+            <span className="app-form-label">Expense type</span>
             <select className="app-form-select" value={filters.recurrence}
               onChange={(e) => setFilter('recurrence', e.target.value)}>
-              <option value="">Toutes les dépenses</option>
-              <option value="regular">Régulières</option>
-              <option value="other">Non régulières</option>
+              <option value="">All expenses</option>
+              <option value="regular">Recurring</option>
+              <option value="other">Non-recurring</option>
             </select>
           </label>
           <label className="app-form-group">
@@ -286,7 +286,7 @@ export default function Expenses() {
               key={expense.id}
               expense={expense}
               payer={getMemberById(expense.payer_id)}
-              details={`${expense.recurring ? 'Régulière' : 'Non régulière'} · ${EXPENSE_CATEGORIES[expense.category]} · ${expense.paymentStatus}`}
+              details={`${expense.recurring ? 'Recurring' : 'Non-recurring'} · ${EXPENSE_CATEGORIES[expense.category]} · ${expense.paymentStatus}`}
               onClick={() => navigate(`/expenses/${expense.id}`)}
               onEdit={expense.createdById != null && Number(expense.createdById) === Number(currentUserId)
                 ? () => navigate(`/expenses/${expense.id}/edit`)

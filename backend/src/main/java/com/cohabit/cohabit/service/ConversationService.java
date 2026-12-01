@@ -63,7 +63,7 @@ public class ConversationService {
         BigDecimal price = (BigDecimal) row.get("price");
 
         if (sellerId == actorId) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vous ne pouvez pas vous contacter vous-même");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot contact yourself");
         }
 
         if (householdId == null) {
@@ -81,7 +81,7 @@ public class ConversationService {
 
         Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM conversation_messages WHERE conversation_id = ?", Integer.class, convId);
         if (count == null || count == 0) {
-            String initialMessage = "Bonjour ! Je suis intéressé(e) par votre article sur le Marketplace : \"" + title + "\" (" + price + " MAD). Est-il toujours disponible ?";
+            String initialMessage = "Hello! I am interested in your marketplace item: \"" + title + "\" (" + price + " MAD). Is it still available?";
             insertMessage(convId, actorId, initialMessage, itemId, title);
         }
 
@@ -141,7 +141,7 @@ public class ConversationService {
                     WHERE c.id = ? AND item.id = ?
                     """, String.class, conversationId, itemId).stream().findFirst()
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                            "Cette annonce ne peut pas être jointe à cette conversation."));
+                            "This listing cannot be attached to this conversation."));
         }
         insertMessage(conversationId, actorId, body.strip(), itemId, title);
     }

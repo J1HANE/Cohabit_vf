@@ -41,11 +41,11 @@ public class IncidentService {
 
     private Long requireHousehold(User actor) {
         if (actor == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Connexion requise.");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Log in requise.");
         }
         Long householdId = actor.getHouseholdId();
         if (householdId == null) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Vous devez rejoindre une colocation.");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You must join a household.");
         }
         return householdId;
     }

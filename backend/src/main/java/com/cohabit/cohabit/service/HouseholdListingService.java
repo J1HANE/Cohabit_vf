@@ -82,23 +82,23 @@ public class HouseholdListingService {
         Long householdId = actor.getHouseholdId();
         List<Long> retained = details.photoIds() == null ? List.of() : details.photoIds();
         if (retained.size() + files.size() > MAX_PHOTOS) {
-            throw new IllegalArgumentException("Vous pouvez ajouter jusqu’à cinq photos.");
+            throw new IllegalArgumentException("You can add up to five photos.");
         }
         List<Photo> photos = files.stream().map(this::readPhoto).toList();
         requireAdministrator(actor, true);
         List<Long> existing = photoIds(householdId);
         if (!existing.containsAll(retained) || retained.stream().distinct().count() != retained.size()) {
-            throw new IllegalArgumentException("Les photos ont changé. Rechargez l’annonce avant de réessayer.");
+            throw new IllegalArgumentException("The photos have changed. Reload the listing and try again.");
         }
 
         String location = clean(details.location());
         String email = clean(details.contactEmail());
         String phone = clean(details.contactPhone());
         if (phone != null && phone.chars().filter(Character::isDigit).count() < 6) {
-            throw new IllegalArgumentException("Saisissez un numéro de téléphone valide.");
+            throw new IllegalArgumentException("Enter a valid phone number.");
         }
         if (details.published() && (location == null || details.monthlyRent() == null || details.bedrooms() == null)) {
-            throw new IllegalArgumentException("Ajoutez la localisation, le loyer et le nombre de chambres pour publier l’annonce.");
+            throw new IllegalArgumentException("Add the location, rent and number of bedrooms to publish the listing.");
         }
 
         jdbc.update("INSERT INTO household_listings (household_id) VALUES (?) ON DUPLICATE KEY UPDATE household_id = household_id",
@@ -160,7 +160,7 @@ public class HouseholdListingService {
 
     private Photo readPhoto(MultipartFile file) {
         if (file.isEmpty() || file.getSize() > MAX_PHOTO_BYTES) {
-            throw new IllegalArgumentException("Chaque photo doit peser au maximum 2 Mo.");
+            throw new IllegalArgumentException("Each photo must be no larger than 2 MB.");
         }
         try {
             byte[] bytes = file.getBytes();
@@ -183,9 +183,9 @@ public class HouseholdListingService {
                 }
             }
         } catch (IOException exception) {
-            throw new IllegalArgumentException("Impossible de lire cette photo.", exception);
+            throw new IllegalArgumentException("Could not read this photo.", exception);
         }
-        throw new IllegalArgumentException("Choisissez une photo JPEG ou PNG valide, de 24 mégapixels maximum.");
+        throw new IllegalArgumentException("Choose a valid JPEG or PNG photo up to 24 megapixels.");
     }
 
     private String clean(String value) {

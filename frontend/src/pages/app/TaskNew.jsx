@@ -37,7 +37,7 @@ export default function TaskNew() {
     apiFetch(`http://localhost:8081/api/tasks/${id}`)
       .then(async (response) => {
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || 'Tâche introuvable.');
+        if (!response.ok) throw new Error(data.error || 'Task not found.');
         setForm({
           name: data.name || '',
           assigned_user_id: data.assignedUserId || '',
@@ -103,16 +103,16 @@ export default function TaskNew() {
     });
   };
 
-  if (loadingTask) return <div className="page-fade" style={{ padding: '2rem' }}>Chargement...</div>;
+  if (loadingTask) return <div className="page-fade" style={{ padding: '2rem' }}>Loading...</div>;
   if (id && createdById != null && Number(createdById) !== Number(user?.id)) {
-    return <div className="page-fade"><PageHeader title="Accès refusé" /><p>Seul le créateur peut modifier cette tâche.</p></div>;
+    return <div className="page-fade"><PageHeader title="Access denied" /><p>Only the creator can edit this task.</p></div>;
   }
 
   return (
     <div className="page-fade">
       <PageHeader
-        title={id ? 'Modifier la tâche' : 'Add Task'}
-        subtitle={id ? 'Mettre à jour les détails de cette tâche' : 'Assign a new household chore'}
+        title={id ? 'Edit task' : 'Add Task'}
+        subtitle={id ? 'Update this task' : 'Assign a new household chore'}
         action={
           <AppButton variant="ghost" size="md" onClick={() => navigate(id ? '/tasks' : '/tasks')}>
             Cancel

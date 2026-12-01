@@ -49,10 +49,10 @@ export default function Login() {
           navigate('/household/join');
         }
       } else {
-        setError(data.error || 'Email ou mot de passe incorrect.');
+        setError(data.error || 'Incorrect email or password.');
       }
     } catch (err) {
-      setError('Erreur de connexion au serveur.');
+      setError('Could not connect to the server.');
     }
   };
 
@@ -64,8 +64,8 @@ export default function Login() {
             <div className="logo-icon"></div>
             <span className="brand-name">Cohabit</span>
           </Link>
-          <h2>Content de vous revoir !</h2>
-          <p>Connectez-vous à votre foyer.</p>
+          <h2>Welcome back!</h2>
+          <p>Log in to your household.</p>
         </div>
         
         {error && <div className="auth-error">{error}</div>}
@@ -78,11 +78,11 @@ export default function Login() {
               value={email} 
               onChange={(e) => setEmail(e.target.value)} 
               required 
-              placeholder="votre@email.com"
+              placeholder="you@example.com"
             />
           </div>
           <div className="form-group">
-            <label>Mot de passe</label>
+            <label>Password</label>
             <input 
               type="password" 
               value={password} 
@@ -91,23 +91,11 @@ export default function Login() {
               placeholder="••••••••"
             />
           </div>
-          <button type="submit" className="btn btn-primary auth-submit">Se connecter</button>
+          <button type="submit" className="btn btn-primary auth-submit">Log in</button>
         </form>
 
-        <div className="auth-divider">
-          <span>ou</span>
-        </div>
-
-        <button 
-          type="button" 
-          onClick={() => navigate('/admin/login')} 
-          className="btn btn-secondary auth-admin-btn"
-        >
-          Log in as admin
-        </button>
-        
         <div className="auth-footer">
-          <p>Pas encore de compte ? <Link to="/register">Inscrivez-vous</Link></p>
+          <p>Do not have an account? <Link to="/register">Sign up</Link></p>
         </div>
       </div>
     </div>

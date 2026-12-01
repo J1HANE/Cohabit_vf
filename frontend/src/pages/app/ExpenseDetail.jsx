@@ -302,10 +302,10 @@ export default function ExpenseDetail() {
           </div>
         </div>
 
-        {/* Attachment (Justificatif) if present */}
+        {/* Attachment (Receipt) if present */}
         {expense.attachment_url && (
           <div className="expense-detail-section">
-            <span className="expense-detail-section-label">Justificatif / Receipt</span>
+            <span className="expense-detail-section-label">Receipt</span>
             <div className="expense-detail-attachment">
               {expense.attachment_url.match(/\.(jpg|jpeg|png|webp)($|\?)/i) ? (
                 <div className="attachment-image-preview">
@@ -314,11 +314,11 @@ export default function ExpenseDetail() {
                     target="_blank"
                     rel="noopener noreferrer"
                     className="attachment-image-link"
-                    title="Cliquer pour ouvrir en grand"
+                    title="Click to enlarge"
                   >
                     <img
                       src={attachmentHref || undefined}
-                      alt="Justificatif de dépense"
+                      alt="Expense receipt"
                       className="attachment-img"
                     />
                     <div className="attachment-image-overlay">
@@ -338,7 +338,7 @@ export default function ExpenseDetail() {
                     <span className="attachment-doc-name">
                       {expense.attachment_url.split('/').pop()}
                     </span>
-                    <span className="attachment-doc-action">Ouvrir le justificatif PDF →</span>
+                    <span className="attachment-doc-action">Open PDF receipt →</span>
                   </div>
                 </a>
               )}

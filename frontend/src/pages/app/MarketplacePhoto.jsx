@@ -63,7 +63,7 @@ export default function MarketplacePhoto({ photoId, alt = 'Photo de l’article'
   if (!url || failed) {
     return (
       <div ref={setPlaceholder} className={`mp-photo-placeholder ${className}`}>
-        <span>{failed ? 'Photo indisponible' : 'Chargement…'}</span>
+        <span>{failed ? 'Photo unavailable' : 'Loading…'}</span>
       </div>
     );
   }

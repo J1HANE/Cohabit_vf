@@ -39,11 +39,11 @@ public class FileUploadController {
     @PostMapping("/upload")
     public ResponseEntity<?> uploadFile(@RequestParam("file") MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Veuillez sélectionner un fichier."));
+            return ResponseEntity.badRequest().body(Map.of("error", "Select a file."));
         }
 
         if (file.getSize() > MAX_FILE_SIZE) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Le fichier dépasse la taille maximale autorisée (10 Mo)."));
+            return ResponseEntity.badRequest().body(Map.of("error", "The file exceeds the 10 MB size limit."));
         }
 
         String originalFilename = StringUtils.cleanPath(Objects.requireNonNullElse(file.getOriginalFilename(), "file"));
@@ -55,7 +55,7 @@ public class FileUploadController {
 
         if (!ALLOWED_EXTENSIONS.contains(extension)) {
             return ResponseEntity.badRequest().body(Map.of(
-                    "error", "Format non supporté. Veuillez envoyer une image (JPG, PNG, WEBP) ou un fichier PDF."
+                    "error", "Unsupported format. Upload an image (JPG, PNG, WEBP) or a PDF."
             ));
         }
 
@@ -66,7 +66,7 @@ public class FileUploadController {
 
             // Prevent path traversal
             if (!targetLocation.startsWith(UPLOAD_DIR)) {
-                return ResponseEntity.badRequest().body(Map.of("error", "Nom de fichier invalide."));
+                return ResponseEntity.badRequest().body(Map.of("error", "Name de fichier invalide."));
             }
 
             Files.copy(file.getInputStream(), targetLocation, StandardCopyOption.REPLACE_EXISTING);
@@ -80,7 +80,7 @@ public class FileUploadController {
             return ResponseEntity.ok(response);
         } catch (IOException ex) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(Map.of("error", "Erreur lors de l'enregistrement du fichier."));
+                    .body(Map.of("error", "Could not save the file."));
         }
     }
 

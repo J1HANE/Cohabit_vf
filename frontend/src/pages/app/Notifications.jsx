@@ -13,11 +13,11 @@ function formatTime(isoString) {
   const diffHours = Math.floor(diffMins / 60);
   const diffDays = Math.floor(diffHours / 24);
 
-  if (diffMins < 1) return "À l'instant";
-  if (diffMins < 60) return `Il y a ${diffMins} min`;
-  if (diffHours < 24) return `Il y a ${diffHours} h`;
-  if (diffDays === 1) return 'Hier';
-  return date.toLocaleDateString('fr-FR', {
+  if (diffMins < 1) return "Just now";
+  if (diffMins < 60) return `${diffMins} min ago`;
+  if (diffHours < 24) return `${diffHours} h ago`;
+  if (diffDays === 1) return 'Yesterday';
+  return date.toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',
     hour: '2-digit',
@@ -67,11 +67,11 @@ export default function Notifications() {
     <div className="notifications-page page-fade">
       <PageHeader
         title="Notifications"
-        subtitle="Restez informé des activités de votre colocation"
+        subtitle="Keep up with activity in your household"
         action={
           unreadCount > 0 ? (
             <AppButton variant="ghost" size="md" onClick={markAllAsRead}>
-              Tout marquer comme lu
+              Mark all as read
             </AppButton>
           ) : null
         }
@@ -84,14 +84,14 @@ export default function Notifications() {
           className={`notifications-tab${filter === 'all' ? ' active' : ''}`}
           onClick={() => setFilter('all')}
         >
-          Toutes ({notifications.length})
+          All ({notifications.length})
         </button>
         <button
           type="button"
           className={`notifications-tab${filter === 'unread' ? ' active' : ''}`}
           onClick={() => setFilter('unread')}
         >
-          Non lues ({unreadCount})
+          Unread ({unreadCount})
         </button>
       </div>
 
@@ -100,20 +100,20 @@ export default function Notifications() {
         {error && !loading && notifications.length === 0 ? (
           <div className="notifications-loading">
             <p role="alert">{error}</p>
-            <AppButton variant="ghost" onClick={fetchNotifications}>Réessayer</AppButton>
+            <AppButton variant="ghost" onClick={fetchNotifications}>Try again</AppButton>
           </div>
         ) : loading && notifications.length === 0 ? (
           <div className="notifications-loading">
-            <p>Chargement des notifications...</p>
+            <p>Loading notifications...</p>
           </div>
         ) : filtered.length === 0 ? (
           <div className="notifications-empty-card app-card">
             <div className="notifications-empty-icon">✨</div>
-            <h3>Vous êtes à jour !</h3>
+            <h3>You are all caught up!</h3>
             <p>
               {filter === 'unread'
-                ? 'Aucune notification non lue.'
-                : 'Aucune notification enregistrée pour le moment.'}
+                ? 'No unread notifications.'
+                : 'No notifications yet.'}
             </p>
           </div>
         ) : (
@@ -134,7 +134,7 @@ export default function Notifications() {
                 <p className="notification-card-message">{item.message}</p>
                 {item.link && (
                   <span className="notification-card-link-hint">
-                    Voir les détails →
+                    View details →
                   </span>
                 )}
               </div>
@@ -144,13 +144,13 @@ export default function Notifications() {
                     type="button"
                     className="notification-card-mark-read"
                     onClick={() => markAsRead(item.id)}
-                    title="Marquer comme lu"
-                    aria-label="Marquer comme lu"
+                    title="Mark as read"
+                    aria-label="Mark as read"
                   >
                     ✓
                   </button>
                 ) : (
-                  <span className="notification-card-read-label">Lu</span>
+                  <span className="notification-card-read-label">Read</span>
                 )}
               </div>
             </div>

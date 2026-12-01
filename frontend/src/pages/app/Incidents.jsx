@@ -4,15 +4,15 @@ import { incidentService } from '../../services/incidentService';
 import './Incidents.css';
 
 const categories = {
-  PLUMBING: 'Plomberie',
-  ELECTRICITY: 'Électricité',
-  FURNITURE: 'Mobilier',
+  PLUMBING: 'Plumbing',
+  ELECTRICITY: 'Electricity',
+  FURNITURE: 'Furniture',
   INTERNET: 'Internet',
-  OTHER: 'Autre',
+  OTHER: 'Other',
 };
-const priorities = { LOW: 'Basse', MEDIUM: 'Moyenne', HIGH: 'Haute' };
-const statuses = { NEW: 'Nouveau', IN_PROGRESS: 'En cours', RESOLVED: 'Résolu' };
-const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+const priorities = { LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High' };
+const statuses = { NEW: 'New', IN_PROGRESS: 'In progress', RESOLVED: 'Resolved' };
+const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
 function options(labels) {
   return Object.entries(labels).map(([value, label]) => (
@@ -31,7 +31,7 @@ function IncidentForm({ onCreated, onCancel }) {
     const title = fields.get('title').trim();
     const description = fields.get('description').trim();
     if (!title || !description) {
-      setError('Saisissez un titre et une description.');
+      setError('Enter a title and description.');
       return;
     }
 
@@ -51,10 +51,10 @@ function IncidentForm({ onCreated, onCancel }) {
 
   return (
     <form className="incident-panel" onSubmit={submit}>
-      <h2>Déclarer un incident</h2>
+      <h2>Report an incident</h2>
       <fieldset className="incident-form-fields" disabled={saving}>
         <label className="app-form-group">
-          <span className="app-form-label">Titre</span>
+          <span className="app-form-label">Title</span>
           <input className="app-form-input" name="title" required maxLength={160} />
         </label>
         <label className="app-form-group">
@@ -63,14 +63,14 @@ function IncidentForm({ onCreated, onCancel }) {
         </label>
         <div className="incident-form-options">
           <label className="app-form-group">
-            <span className="app-form-label">Catégorie</span>
+            <span className="app-form-label">Category</span>
             <select className="app-form-select" name="category" required defaultValue="">
-              <option value="" disabled>Choisir une catégorie</option>
+              <option value="" disabled>Choose a category</option>
               {options(categories)}
             </select>
           </label>
           <label className="app-form-group">
-            <span className="app-form-label">Priorité</span>
+            <span className="app-form-label">Priority</span>
             <select className="app-form-select" name="priority" required defaultValue="MEDIUM">
               {options(priorities)}
             </select>
@@ -79,8 +79,8 @@ function IncidentForm({ onCreated, onCancel }) {
       </fieldset>
       {error && <p className="incident-error" role="alert">{error}</p>}
       <div className="incident-form-actions">
-        <AppButton type="submit" disabled={saving}>{saving ? 'Enregistrement…' : 'Enregistrer'}</AppButton>
-        <AppButton variant="ghost" onClick={onCancel} disabled={saving}>Annuler</AppButton>
+        <AppButton type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save'}</AppButton>
+        <AppButton variant="ghost" onClick={onCancel} disabled={saving}>Cancel</AppButton>
       </div>
     </form>
   );
@@ -109,14 +109,14 @@ function IncidentCard({ incident, onUpdated }) {
         <div>
           <h3>{incident.title}</h3>
           <p className="incident-meta">
-            {categories[incident.category]} · Priorité {priorities[incident.priority].toLowerCase()} ·{' '}
+            {categories[incident.category]} · Priority {priorities[incident.priority].toLowerCase()} ·{' '}
             <time dateTime={incident.createdAt}>{dateFormat.format(new Date(incident.createdAt))}</time>
           </p>
         </div>
         <label className="app-form-group">
-          <span className="app-form-label">Statut</span>
+          <span className="app-form-label">Status</span>
           <select
-            aria-label={`Statut de ${incident.title}`}
+            aria-label={`Status de ${incident.title}`}
             className="app-form-select"
             value={incident.status}
             onChange={updateStatus}
@@ -154,12 +154,12 @@ export default function Incidents() {
   function addIncident(incident) {
     setIncidents((current) => [incident, ...current]);
     setShowForm(false);
-    setConfirmation('Incident déclaré.');
+    setConfirmation('Incident reported.');
   }
 
   function replaceIncident(updated) {
     setIncidents((current) => current.map((incident) => (incident.id === updated.id ? updated : incident)));
-    setConfirmation(`Statut de « ${updated.title} » mis à jour.`);
+    setConfirmation(`Status of “ ${updated.title} ” updated.`);
   }
 
   return (
@@ -170,7 +170,7 @@ export default function Incidents() {
           <AppButton icon="+" onClick={() => {
             setConfirmation('');
             setShowForm(true);
-          }}>Déclarer un incident</AppButton>
+          }}>Report an incident</AppButton>
         )}
       />
       {showForm && <IncidentForm onCreated={addIncident} onCancel={() => setShowForm(false)} />}
@@ -181,13 +181,13 @@ export default function Incidents() {
           <AppButton variant="ghost" onClick={() => {
             setLoadError('');
             setAttempt((current) => current + 1);
-          }}>Réessayer</AppButton>
+          }}>Try again</AppButton>
         </div>
       ) : incidents === null ? (
-        <LoadingState message="Chargement des incidents…" />
+        <LoadingState message="Loading incidents…" />
       ) : (
         <div className="incident-list">
-          {incidents.length === 0 && <p className="incident-panel">Aucun incident déclaré.</p>}
+          {incidents.length === 0 && <p className="incident-panel">No incidents reported.</p>}
           {incidents.map((incident) => (
             <IncidentCard key={incident.id} incident={incident} onUpdated={replaceIncident} />
           ))}

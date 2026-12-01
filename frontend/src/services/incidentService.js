@@ -12,15 +12,15 @@ async function request(path, options, errorMessage) {
 }
 
 export const incidentService = {
-  list: (signal) => request('', { signal }, 'Impossible de charger les incidents.'),
+  list: (signal) => request('', { signal }, 'Could not load incidents.'),
   create: (incident) => request('', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(incident),
-  }, 'Impossible de déclarer l’incident.'),
+  }, 'Could not report this incident.'),
   updateStatus: (id, status) => request(`/${id}/status`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ status }),
-  }, 'Impossible de modifier le statut.'),
+  }, 'Could not update the status.'),
 };

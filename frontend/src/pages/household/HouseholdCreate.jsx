@@ -62,7 +62,7 @@ export default function HouseholdCreate() {
             <label className="app-form-label">Household name</label>
             <input
               className="app-form-input"
-              placeholder="e.g. Appartement Maârif"
+              placeholder="e.g. Maarif apartment"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required

@@ -7,11 +7,11 @@ import './HouseholdListings.css';
 
 const SETTINGS_URL = `${LISTINGS_URL}/mine`;
 const fields = [
-  { key: 'location', label: 'Ville et quartier', maxLength: 160, placeholder: 'Ex. Casablanca, Maârif' },
-  { key: 'monthlyRent', label: 'Loyer mensuel demandé (MAD)', type: 'number', min: '0.01', max: '99999999.99', step: '0.01' },
-  { key: 'bedrooms', label: 'Nombre de chambres', type: 'number', min: '1', max: '2147483647', step: '1' },
-  { key: 'contactEmail', label: 'E-mail de contact', type: 'email', maxLength: 254 },
-  { key: 'contactPhone', label: 'Téléphone de contact', type: 'tel', maxLength: 32 },
+  { key: 'location', label: 'City and neighborhood', maxLength: 160, placeholder: 'e.g. Casablanca, Maarif' },
+  { key: 'monthlyRent', label: 'Monthly rent (MAD)', type: 'number', min: '0.01', max: '99999999.99', step: '0.01' },
+  { key: 'bedrooms', label: 'Number of bedrooms', type: 'number', min: '1', max: '2147483647', step: '1' },
+  { key: 'contactEmail', label: 'Contact email', type: 'email', maxLength: 254 },
+  { key: 'contactPhone', label: 'Contact phone number', type: 'tel', maxLength: 32 },
 ];
 
 export default function ListingSettings() {
@@ -37,7 +37,7 @@ export default function ListingSettings() {
         }
       })
       .catch(() => {
-        if (!controller.signal.aborted) setError('Impossible de charger les paramètres de l’annonce.');
+        if (!controller.signal.aborted) setError('Could not load the listing settings.');
       });
     return () => controller.abort();
   }, []);
@@ -49,11 +49,11 @@ export default function ListingSettings() {
     setMessage('');
     const currentPhotoCount = (form?.photoIds?.length || 0) + newPhotos.length;
     if (files.length + currentPhotoCount > 5) {
-      setError('Vous pouvez ajouter jusqu’à cinq photos au total.');
+      setError('You can add up to five photos in total.');
       return;
     }
     if (files.some((file) => file.size > 2 * 1024 * 1024 || !['image/jpeg', 'image/png'].includes(file.type))) {
-      setError('Choisissez des fichiers JPEG ou PNG de 2 Mo maximum.');
+      setError('Choose JPEG or PNG files up to 2 MB each.');
       return;
     }
     setNewPhotos((previous) => [...previous, ...files.map((file) => ({ file, key: crypto.randomUUID() }))]);
@@ -66,7 +66,7 @@ export default function ListingSettings() {
 
     if (form.published) {
       if (!form.location?.trim() || !form.monthlyRent || !form.bedrooms) {
-        setError('Veuillez renseigner la localisation, le loyer et le nombre de chambres pour publier l’annonce.');
+        setError('Enter the location, rent and number of bedrooms to publish the listing.');
         return;
       }
     }
@@ -89,7 +89,7 @@ export default function ListingSettings() {
     try {
       const response = await apiFetch(SETTINGS_URL, { method: 'PUT', body: payload });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || 'Vérifiez les champs et les photos de votre annonce.');
+      if (!response.ok) throw new Error(data.error || 'Check the listing fields and photos.');
       setForm({
         ...data,
         photoIds: data.photoIds || [],
@@ -97,10 +97,10 @@ export default function ListingSettings() {
         hideContact: Boolean(data.hideContact),
       });
       setNewPhotos([]);
-      setMessage(data.published ? '✓ Annonce publiée avec succès !' : '✓ Annonce enregistrée hors ligne avec succès !');
+      setMessage(data.published ? '✓ Listing published successfully!' : '✓ Listing saved as a draft!');
       setTimeout(() => setMessage(''), 4000);
     } catch (err) {
-      setError(err.message || 'Une erreur est survenue lors de l’enregistrement.');
+      setError(err.message || 'Something went wrong while saving.');
     } finally {
       setSaving(false);
     }
@@ -109,12 +109,12 @@ export default function ListingSettings() {
   return (
     <section className="app-card hs-card listing-settings" aria-labelledby="listing-settings-title">
       <div className="listing-settings-heading">
-        <h3 id="listing-settings-title" className="profile-section-title">Annonce de colocation</h3>
-        <Link to="/household/search">Voir les annonces</Link>
+        <h3 id="listing-settings-title" className="profile-section-title">Household listing</h3>
+        <Link to="/household/search">Browse listings</Link>
       </div>
       {error && <p className="form-error" role="alert">{error}</p>}
       {message && <p className="listing-success" role="status">{message}</p>}
-      {!form && !error && <p role="status">Chargement…</p>}
+      {!form && !error && <p role="status">Loading…</p>}
       {form && (
         <form onSubmit={save} className="app-form">
           <fieldset disabled={saving} className="listing-fields">
@@ -128,34 +128,34 @@ export default function ListingSettings() {
               ))}
             </div>
             <label className="app-form-group">
-              <span className="app-form-label">Description du foyer</span>
+              <span className="app-form-label">About this household</span>
               <textarea className="app-form-textarea" rows={6} maxLength={5000}
-                placeholder="Présentez le logement, les espaces communs, les équipements et la vie au sein du foyer…"
+                placeholder="Describe the home, shared spaces, amenities and life in the household…"
                 value={form.description || ''}
                 onChange={(event) => setForm({ ...form, description: event.target.value })} />
-              <span>Cette description apparaît sur la fiche détaillée du foyer.</span>
+              <span>This description appears on the household details page.</span>
             </label>
             {form.published && (
-              <Link to={`/household/search/${form.householdId}`}>Consulter la fiche du foyer</Link>
+              <Link to={`/household/search/${form.householdId}`}>View household details</Link>
             )}
-            <p>Les personnes intéressées pourront vous écrire dans la messagerie Cohabit.</p>
+            <p>Interested roommates can contact you through Cohabit messages.</p>
             <label className="listing-publish">
               <input type="checkbox" checked={form.hideContact}
                 onChange={(event) => setForm({ ...form, hideContact: event.target.checked })} />
-              Masquer mon e-mail et mon numéro sur l’annonce
+              Hide my email and phone number on the listing
             </label>
             <label className="app-form-group">
-              <span className="app-form-label">Photos du foyer</span>
+              <span className="app-form-label">Household photos</span>
               <input className="app-form-input" type="file" accept="image/jpeg,image/png" multiple onChange={addPhotos} />
-              <span>Jusqu’à cinq photos JPEG ou PNG de 2 Mo chacune. La première sert de couverture.</span>
+              <span>Up to five JPEG or PNG photos, 2 MB each. The first photo is the cover image.</span>
             </label>
             <div className="listing-previews">
               {(form.photoIds || []).map((id, index) => (
                 <div key={id} className="listing-preview">
-                  <ListingPhoto photo={id} alt={`Photo ${index + 1} du foyer`} />
+                  <ListingPhoto photo={id} alt={`Photo ${index + 1} of the household`} />
                   <AppButton size="sm" variant="ghost" onClick={() => setForm({
                     ...form, photoIds: (form.photoIds || []).filter((photoId) => photoId !== id),
-                  })}>Retirer</AppButton>
+                  })}>Remove</AppButton>
                 </div>
               ))}
               {newPhotos.map(({ file, key }) => (
@@ -163,19 +163,19 @@ export default function ListingSettings() {
                   <ListingPhoto photo={file} alt={file.name} />
                   <AppButton size="sm" variant="ghost" onClick={() => setNewPhotos(
                     newPhotos.filter((photo) => photo.key !== key)
-                  )}>Retirer</AppButton>
+                  )}>Remove</AppButton>
                 </div>
               ))}
             </div>
             <label className="listing-publish">
               <input type="checkbox" checked={Boolean(form.published)}
                 onChange={(event) => setForm({ ...form, published: event.target.checked })} />
-              Rechercher des colocataires et afficher l’annonce
+              Look for roommates and publish the listing
             </label>
             {error && <p className="form-error" role="alert" style={{ marginTop: '0.5rem', marginBottom: '0.5rem' }}>{error}</p>}
             {message && <p className="listing-success" role="status" style={{ marginTop: '0.5rem', marginBottom: '0.5rem' }}>{message}</p>}
             <AppButton type="submit" variant="primary" disabled={saving}>
-              {saving ? 'Enregistrement en cours…' : 'Enregistrer l’annonce'}
+              {saving ? 'Saving…' : 'Save listing'}
             </AppButton>
           </fieldset>
         </form>

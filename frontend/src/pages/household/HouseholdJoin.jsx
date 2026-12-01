@@ -82,11 +82,11 @@ export default function HouseholdJoin() {
         </form>
 
         <div className="onboarding-search">
-          <p>Vous cherchez un foyer qui recrute ?</p>
+          <p>Looking for a household with a room available?</p>
           <Link to="/household/search" className="app-btn app-btn-ghost app-btn-md">
-            Chercher une colocation
+            Find a shared home
           </Link>
-          <Link to="/messages">Mes messages</Link>
+          <Link to="/messages">My messages</Link>
         </div>
 
         <div className="auth-footer" style={{ marginTop: '1.5rem' }}>

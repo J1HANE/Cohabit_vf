@@ -19,7 +19,7 @@ export default function ContactHousehold({ listing, userId }) {
       const { id } = await response.json();
       navigate(`/messages/${id}`);
     } catch {
-      setError('Impossible d’ouvrir la conversation. Vérifiez que l’annonce est toujours disponible.');
+      setError('Could not open the conversation. Check that the listing is still available.');
       setOpening(false);
     }
   }
@@ -28,9 +28,9 @@ export default function ContactHousehold({ listing, userId }) {
   return (
     <div className="listing-contact-action">
       <button type="button" className="app-btn app-btn-primary app-btn-md listing-contact-button"
-        aria-label={`Contacter ${listing.administratorName}, responsable du foyer ${listing.name}`}
+        aria-label={`Contact ${listing.administratorName}, household manager ${listing.name}`}
         disabled={opening} onClick={contact}>
-        <IconMessage size={19} /><span>{opening ? 'Ouverture…' : 'Contacter le responsable'}</span><IconChevronRight size={18} />
+        <IconMessage size={19} /><span>{opening ? 'Opening…' : 'Contact the household manager'}</span><IconChevronRight size={18} />
       </button>
       {error && <p role="alert">{error}</p>}
     </div>

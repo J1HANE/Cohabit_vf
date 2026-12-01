@@ -43,7 +43,7 @@ export function NotificationProvider({ children }) {
       setError(null);
     } catch (err) {
       console.error('Failed to fetch notifications', err);
-      setError('Impossible de charger les notifications. Vérifiez que le serveur est démarré, puis réessayez.');
+      setError('Could not load notifications. Check that the server is running and try again.');
     } finally {
       setLoading(false);
     }

@@ -70,49 +70,49 @@ public class ExpenseService {
         // Keep notification creation in the expense transaction. If it fails,
         // surface the failure instead of silently saving an expense with no alert.
         if (saved.getHouseholdId() != null) {
-            String payerName = "Un colocataire";
+            String payerName = "A roommate";
             if (saved.getPayerId() != null) {
                 payerName = userRepository.findById(saved.getPayerId())
                         .map(com.cohabit.cohabit.entity.User::getName)
-                        .orElse("Un colocataire");
+                        .orElse("A roommate");
             }
-            String msg = payerName + " a ajouté la dépense '" + saved.getLabel() + "' (" + saved.getAmount() + " MAD)";
+            String msg = payerName + " added the expense '" + saved.getLabel() + "' (" + saved.getAmount() + " MAD)";
             List<MailDetails.Row> mailRows = new ArrayList<>();
-            mailRows.add(new MailDetails.Row("Dépense", value(saved.getEmoji(), "💸") + " " + value(saved.getLabel(), "Dépense")));
-            mailRows.add(new MailDetails.Row("Date de la dépense", saved.getExpenseDate() == null
-                    ? "Non renseignée" : saved.getExpenseDate().format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRENCH))));
-            mailRows.add(new MailDetails.Row("Montant total", money(saved.getAmount()) + " MAD"));
-            mailRows.add(new MailDetails.Row("Payée par", payerName));
-            mailRows.add(new MailDetails.Row("Ajoutée par", creator.getName()));
+            mailRows.add(new MailDetails.Row("Expense", value(saved.getEmoji(), "💸") + " " + value(saved.getLabel(), "Expense")));
+            mailRows.add(new MailDetails.Row("Expense date", saved.getExpenseDate() == null
+                    ? "Not provided" : saved.getExpenseDate().format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH))));
+            mailRows.add(new MailDetails.Row("Total amount", money(saved.getAmount()) + " MAD"));
+            mailRows.add(new MailDetails.Row("Paid by", payerName));
+            mailRows.add(new MailDetails.Row("Added by", creator.getName()));
 
             List<com.cohabit.cohabit.entity.ExpenseShare> shares = saved.getShares() == null ? List.of() : saved.getShares();
             Map<Long, String> memberNames = new HashMap<>();
             for (com.cohabit.cohabit.entity.ExpenseShare share : shares) {
                 if (share.getUserId() != null) {
                     memberNames.put(share.getUserId(), userRepository.findById(share.getUserId())
-                            .map(com.cohabit.cohabit.entity.User::getName).orElse("Colocataire"));
+                            .map(com.cohabit.cohabit.entity.User::getName).orElse("Roommate"));
                 }
             }
             for (com.cohabit.cohabit.entity.ExpenseShare share : shares) {
-                String memberName = memberNames.getOrDefault(share.getUserId(), "Colocataire");
+                String memberName = memberNames.getOrDefault(share.getUserId(), "Roommate");
                 java.math.BigDecimal shareAmount = share.getShareAmount() == null ? java.math.BigDecimal.ZERO : share.getShareAmount();
                 java.math.BigDecimal paidAmount = share.getPaidAmount() == null ? java.math.BigDecimal.ZERO : share.getPaidAmount();
                 boolean isPayer = share.getUserId() != null && share.getUserId().equals(saved.getPayerId());
                 java.math.BigDecimal remaining = isPayer ? java.math.BigDecimal.ZERO : shareAmount.subtract(paidAmount).max(java.math.BigDecimal.ZERO);
-                String status = remaining.signum() == 0 ? "Réglé" : paidAmount.signum() > 0
-                        ? "Reste " + money(remaining) + " MAD (" + money(paidAmount) + " MAD réglés)"
-                        : "À régler : " + money(remaining) + " MAD";
-                mailRows.add(new MailDetails.Row("Part — " + memberName,
+                String status = remaining.signum() == 0 ? "Settled" : paidAmount.signum() > 0
+                        ? "Remaining " + money(remaining) + " MAD (" + money(paidAmount) + " MAD paid)"
+                        : "To pay: " + money(remaining) + " MAD";
+                mailRows.add(new MailDetails.Row("Share — " + memberName,
                         money(shareAmount) + " MAD · " + status));
             }
             if (saved.getAttachmentUrl() != null && !saved.getAttachmentUrl().isBlank()) {
                 String filename = saved.getAttachmentUrl().substring(saved.getAttachmentUrl().lastIndexOf('/') + 1);
-                mailRows.add(new MailDetails.Row("Justificatif", "Pièce jointe : " + filename + " (disponible dans la plateforme)"));
+                mailRows.add(new MailDetails.Row("Receipt", "Attachment: " + filename + " (available in the app)"));
             }
             notificationService.notifyHouseholdMembers(
                     saved.getHouseholdId(),
                     null,
-                    "Nouvelle dépense",
+                    "New expense",
                     msg,
                     "EXPENSE",
                     "/expenses/" + saved.getId(),

@@ -23,13 +23,13 @@ const TaskDetail = () => {
         fetchTask();
     }, [id]);
 
-    if (loading) return <div>Chargement...</div>;
-    if (error) return <div>Erreur : {error}</div>;
-    if (!task) return <div>Tâche introuvable</div>;
+    if (loading) return <div>Loading...</div>;
+    if (error) return <div>Error: {error}</div>;
+    if (!task) return <div>Task not found</div>;
 
     return (
         <div>
-            <Link to="/">&larr; Retour à la liste</Link>
+            <Link to="/">&larr; Back to list</Link>
             
             <div style={{ marginTop: '20px', padding: '20px', border: '1px solid #ccc', borderRadius: '5px' }}>
                 <h2>{task.title}</h2>
@@ -41,11 +41,11 @@ const TaskDetail = () => {
                     color: 'white',
                     marginBottom: '15px'
                 }}>
-                    {task.completed ? 'Terminée' : 'À faire'}
+                    {task.completed ? 'Completed' : 'Pending'}
                 </span>
                 
-                <p><strong>Description :</strong><br/> {task.description || 'Aucune description'}</p>
-                <p><strong>Assigné à :</strong> {task.assigneeName || 'Non assigné'}</p>
+                <p><strong>Description :</strong><br/> {task.description || 'No description'}</p>
+                <p><strong>Assigned to :</strong> {task.assigneeName || 'Unassigned'}</p>
             </div>
         </div>
     );

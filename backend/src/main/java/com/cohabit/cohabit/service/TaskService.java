@@ -45,11 +45,11 @@ public class TaskService {
 
         try {
             if (saved.getHouseholdId() != null) {
-                String msg = "Une nouvelle tâche a été ajoutée : '" + saved.getName() + "'";
+                String msg = "A new task was added: '" + saved.getName() + "'";
                 notificationService.notifyHouseholdMembers(
                         saved.getHouseholdId(),
                         null,
-                        "Nouvelle tâche",
+                        "New task",
                         msg,
                         "TASK",
                         "/tasks",
@@ -86,8 +86,8 @@ public class TaskService {
                 notificationService.createNotification(
                         newAssigneeId,
                         saved.getHouseholdId(),
-                        "Tâche assignée",
-                        "La tâche '" + saved.getName() + "' vous a été assignée.",
+                        "Task assigned",
+                        "The task '" + saved.getName() + "' has been assigned to you.",
                         "TASK",
                         "/tasks",
                         taskMailDetails(saved, assigner, newAssignee)
@@ -129,18 +129,18 @@ public class TaskService {
     }
 
     private MailDetails taskMailDetails(Task task, User assigner, User assignee) {
-        String dueDate = task.getDueDate() == null ? "Non définie"
-                : task.getDueDate().format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.FRENCH));
-        String frequency = task.getFrequencyDays() == null ? "Ponctuelle"
-                : task.getFrequencyDays() == 1 ? "Tous les jours"
-                : "Tous les " + task.getFrequencyDays() + " jours";
+        String dueDate = task.getDueDate() == null ? "Not set"
+                : task.getDueDate().format(DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.ENGLISH));
+        String frequency = task.getFrequencyDays() == null ? "One-time"
+                : task.getFrequencyDays() == 1 ? "Every day"
+                : "Every " + task.getFrequencyDays() + " days";
         return new MailDetails(List.of(
-                new MailDetails.Row("Tâche", task.getName()),
-                new MailDetails.Row("Assignée à", assignee == null ? "Personne" : assignee.getName()),
-                new MailDetails.Row("Assignée par", assigner == null ? "Un colocataire" : assigner.getName()),
-                new MailDetails.Row("Échéance", dueDate),
-                new MailDetails.Row("Récurrence", frequency),
-                new MailDetails.Row("Statut", task.getStatus() == null ? "En attente" : task.getStatus())
+                new MailDetails.Row("Task", task.getName()),
+                new MailDetails.Row("Assigned to", assignee == null ? "No one" : assignee.getName()),
+                new MailDetails.Row("Assigned by", assigner == null ? "A roommate" : assigner.getName()),
+                new MailDetails.Row("Due date", dueDate),
+                new MailDetails.Row("Recurrence", frequency),
+                new MailDetails.Row("Status", task.getStatus() == null ? "Pending" : task.getStatus())
         ));
     }
 }

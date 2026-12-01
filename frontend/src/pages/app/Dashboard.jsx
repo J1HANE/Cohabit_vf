@@ -119,7 +119,7 @@ export default function Dashboard() {
     apiFetch(`http://localhost:8081/api/tasks/${id}/complete`, { method: 'POST' })
       .then(async (response) => {
         const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || 'Impossible de terminer cette tâche.');
+        if (!response.ok) throw new Error(data.error || 'Could not complete this task.');
         setTasks((current) => current.map((entry) => entry.id === id
           ? { ...entry, status: 'completed' }
           : entry));
@@ -145,7 +145,7 @@ export default function Dashboard() {
         body: JSON.stringify({ price: Number(purchasePrice) }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || 'Impossible d’enregistrer cet achat.');
+      if (!response.ok) throw new Error(data.error || 'Could not record this purchase.');
       setShopping((current) => current.map((item) => item.id === data.id ? {
         ...item,
         purchased: data.purchased,
@@ -362,12 +362,12 @@ export default function Dashboard() {
       <Modal isOpen={Boolean(purchaseItem)} onClose={() => setPurchaseItem(null)} title={`Acheter ${purchaseItem?.name || ''}`}>
         <form className="app-form" onSubmit={confirmPurchase}>
           <div className="app-form-group">
-            <label className="app-form-label" htmlFor="dashboard-purchase-price">Prix payé (MAD)</label>
+            <label className="app-form-label" htmlFor="dashboard-purchase-price">Price paid (MAD)</label>
             <input id="dashboard-purchase-price" className="app-form-input" type="number" min="0.01" step="0.01"
               value={purchasePrice} onChange={(event) => setPurchasePrice(event.target.value)} required autoFocus />
           </div>
           {purchaseError && <p className="form-error" role="alert">{purchaseError}</p>}
-          <AppButton type="submit" variant="primary" fullWidth>Confirmer l’achat</AppButton>
+          <AppButton type="submit" variant="primary" fullWidth>Confirm purchase</AppButton>
         </form>
       </Modal>
     </div>

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { adminService } from '../../services/adminService';
 
 function formatDate(value) {
-  return value ? new Date(value).toLocaleDateString() : '—';
+  return value ? new Date(value).toLocaleDateString('en-GB') : '—';
 }
 
 export default function AdminUsers() {

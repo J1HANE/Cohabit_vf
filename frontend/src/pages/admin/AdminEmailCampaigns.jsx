@@ -117,12 +117,12 @@ export default function AdminEmailCampaigns() {
               </div>
 
               <div className="campaign-meta">
-                <span>Created: {new Date(campaign.createdAt).toLocaleDateString()}</span>
+                <span>Created: {new Date(campaign.createdAt).toLocaleDateString('en-GB')}</span>
                 {campaign.status === 'SCHEDULED' && campaign.scheduledAt && (
-                  <span>Scheduled: {new Date(`${campaign.scheduledAt}Z`).toLocaleString()}</span>
+                  <span>Scheduled: {new Date(`${campaign.scheduledAt}Z`).toLocaleString('en-GB')}</span>
                 )}
                 {campaign.sentAt && (
-                  <span>Sent: {new Date(campaign.sentAt).toLocaleDateString()}</span>
+                  <span>Sent: {new Date(campaign.sentAt).toLocaleDateString('en-GB')}</span>
                 )}
                 {campaign.recipientCount !== null && (
                   <span>Recipients: {campaign.recipientCount}</span>

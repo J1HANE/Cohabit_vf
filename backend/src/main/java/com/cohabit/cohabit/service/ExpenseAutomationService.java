@@ -55,7 +55,7 @@ public class ExpenseAutomationService {
     public void savePlan(long actorId, Long id, PlanInput input, LocalDate today) {
         long householdId = memberHousehold(actorId, true);
         if (input.nextDue().isBefore(today.withDayOfMonth(1))) {
-            throw new IllegalArgumentException("La prochaine échéance doit être dans le mois en cours ou un mois futur.");
+            throw new IllegalArgumentException("The next due date must be in the current month or a future month.");
         }
         if (id == null) {
             jdbc.update("""
@@ -114,7 +114,7 @@ public class ExpenseAutomationService {
         var bill = rows.get(0);
         if (Boolean.TRUE.equals(bill.get("paid")) || "1".equals(String.valueOf(bill.get("paid")))) {
             Number expenseId = (Number) bill.get("expense_id");
-            if (expenseId == null) throw new IllegalArgumentException("Cette échéance a déjà été enregistrée puis supprimée.");
+            if (expenseId == null) throw new IllegalArgumentException("This bill was already recorded and its expense was later deleted.");
             return expenseId.longValue();
         }
         List<User> members = users.findByHouseholdId(householdId);
@@ -168,8 +168,8 @@ public class ExpenseAutomationService {
             long daysOverdue = java.time.temporal.ChronoUnit.DAYS.between(bill.dueDate(), today);
             String stage = daysOverdue < 0 ? "before" : "late-" + daysOverdue / 7;
             if (claim(householdId, "bill-" + bill.id() + "-" + stage)) {
-                notifyMembers(householdId, daysOverdue < 0 ? "Échéance à venir" : "Facture en attente",
-                        bill.label() + " — " + bill.amount() + " MAD, échéance le " + bill.dueDate() + ".",
+                notifyMembers(householdId, daysOverdue < 0 ? "Upcoming bill" : "Unpaid bill",
+                        bill.label() + " — " + bill.amount() + " MAD, due on " + bill.dueDate() + ".",
                         "/expenses/regular");
             }
         }
@@ -213,8 +213,8 @@ public class ExpenseAutomationService {
                     ((Date) debt.get("expense_date")).toLocalDate(), today) / 7;
             if (claim(householdId, "share-" + debt.get("id") + "-" + weeks)) {
                 notifications.createNotification(((Number) debt.get("user_id")).longValue(), householdId,
-                        "Part de dépense impayée", debt.get("label") + " — il vous reste " + debt.get("remaining")
-                                + " MAD à rembourser.", "EXPENSE", "/expenses/" + debt.get("expense_id"));
+                        "Unpaid expense share", debt.get("label") + " — you still owe " + debt.get("remaining")
+                                + " MAD.", "EXPENSE", "/expenses/" + debt.get("expense_id"));
             }
         }
     }
@@ -244,8 +244,8 @@ public class ExpenseAutomationService {
                     """, reportId, householdId, month, month.plusMonths(1));
             // Backfill older reports silently after downtime. Only the latest closed month sends a notification.
             if (month.equals(lastMonth)) {
-                notifyMembers(householdId, "Récapitulatif mensuel disponible",
-                        YearMonth.from(month) + " — " + total.get("count") + " dépenses, "
+                notifyMembers(householdId, "Monthly expense report available",
+                        YearMonth.from(month) + " — " + total.get("count") + " expenses, "
                                 + total.get("total") + " MAD.", "/expenses/regular");
             }
         }

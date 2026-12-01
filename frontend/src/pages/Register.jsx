@@ -31,10 +31,10 @@ export default function Register() {
         login({ id: data.userId, name, email });
         navigate('/household/join');
       } else {
-        setError(data.error || 'Erreur lors de l\'inscription.');
+        setError(data.error || 'Registration failed.');
       }
     } catch (err) {
-      setError('Erreur de connexion au serveur.');
+      setError('Could not connect to the server.');
     }
   };
 
@@ -46,21 +46,21 @@ export default function Register() {
             <div className="logo-icon"></div>
             <span className="brand-name">Cohabit</span>
           </Link>
-          <h2>Créez votre compte</h2>
-          <p>Rejoignez ou créez une colocation sereine.</p>
+          <h2>Create your account</h2>
+          <p>Join or create a household.</p>
         </div>
         
         {error && <div className="auth-error">{error}</div>}
         
         <form onSubmit={handleRegister} className="auth-form">
           <div className="form-group">
-            <label>Nom ou Prénom</label>
+            <label>Name</label>
             <input 
               type="text" 
               value={name} 
               onChange={(e) => setName(e.target.value)} 
               required 
-              placeholder="Votre nom"
+              placeholder="Your name"
             />
           </div>
           <div className="form-group">
@@ -70,11 +70,11 @@ export default function Register() {
               value={email} 
               onChange={(e) => setEmail(e.target.value)} 
               required 
-              placeholder="votre@email.com"
+              placeholder="you@example.com"
             />
           </div>
           <div className="form-group">
-            <label>Mot de passe</label>
+            <label>Password</label>
             <input 
               type="password" 
               value={password} 
@@ -83,11 +83,11 @@ export default function Register() {
               placeholder="••••••••"
             />
           </div>
-          <button type="submit" className="btn btn-primary auth-submit">S'inscrire</button>
+          <button type="submit" className="btn btn-primary auth-submit">Sign up</button>
         </form>
         
         <div className="auth-footer">
-          <p>Déjà un compte ? <Link to="/login">Connectez-vous</Link></p>
+          <p>Already have an account? <Link to="/login">Log in</Link></p>
         </div>
       </div>
     </div>

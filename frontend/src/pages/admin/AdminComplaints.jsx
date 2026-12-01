@@ -9,7 +9,7 @@ const filters = [
 ];
 
 function formatDate(value) {
-  return value ? new Date(value).toLocaleString() : 'Just now';
+  return value ? new Date(value).toLocaleString('en-GB') : 'Just now';
 }
 
 function ComplaintTicket({ complaint, onSave, saving }) {
@@ -46,7 +46,7 @@ function ComplaintTicket({ complaint, onSave, saving }) {
         </div>
         <h2>{complaint.subject}</h2>
         <p className="admin-complaint-author">{complaint.userName} <span>{complaint.userEmail}</span></p>
-        {complaint.reportedUserName && <p className="admin-complaint-author">Utilisateur signalé : {complaint.reportedUserName}</p>}
+        {complaint.reportedUserName && <p className="admin-complaint-author">Reported user : {complaint.reportedUserName}</p>}
       </header>
       <p className="admin-complaint-description">{complaint.description}</p>
       <form className="admin-complaint-response" onSubmit={handleSubmit}>

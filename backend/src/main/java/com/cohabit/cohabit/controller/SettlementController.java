@@ -57,7 +57,7 @@ public class SettlementController {
             java.math.BigDecimal amount = payload.get("amount") != null ? new java.math.BigDecimal(payload.get("amount").toString()) : null;
             String note = payload.get("note") != null ? payload.get("note").toString() : null;
             settlementService.requestPayment(toUserId, amount, note, actor.getId());
-            return ResponseEntity.ok(java.util.Map.of("message", "Demande de remboursement envoyée avec succès"));
+            return ResponseEntity.ok(java.util.Map.of("message", "Payment request sent successfully"));
         } catch (SecurityException e) {
             return ResponseEntity.status(403).body(java.util.Map.of("error", e.getMessage()));
         } catch (IllegalArgumentException e) {

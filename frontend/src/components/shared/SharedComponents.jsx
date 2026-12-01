@@ -51,7 +51,7 @@ export function ExpenseCard({ expense, payer, onClick, onEdit, details }) {
         <span className="expense-card-label">
           {expense.label}
           {hasAttachment && (
-            <span className="expense-attachment-badge" title="Justificatif joint" aria-label="Justificatif joint">
+            <span className="expense-attachment-badge" title="Receipt attached" aria-label="Receipt attached">
               📎
             </span>
           )}
@@ -148,7 +148,7 @@ export function ShoppingItem({ item, adder, onToggle, onDelete }) {
         <span className="shopping-item-name">{item.name}</span>
         <span className="shopping-item-meta">
           {item.purchased
-            ? `Acheté ${Number(item.purchasedPrice || 0).toFixed(2)} MAD`
+            ? `Purchased ${Number(item.purchasedPrice || 0).toFixed(2)} MAD`
             : `Added by ${adder?.name || 'Unknown'}`}
         </span>
       </div>

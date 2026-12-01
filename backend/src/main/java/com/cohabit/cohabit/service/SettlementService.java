@@ -62,15 +62,15 @@ public class SettlementService {
         Settlement saved = settlementRepository.save(settlement);
 
         // Notify recipient of settlement
-        String msg = actor.getName() + " a enregistré un remboursement de " + saved.getAmount() + " MAD en votre faveur.";
+        String msg = actor.getName() + " recorded a repayment of " + saved.getAmount() + " MAD to you.";
         List<MailDetails.Row> mailRows = new ArrayList<>();
-        mailRows.add(new MailDetails.Row("Payé par", actor.getName()));
-        mailRows.add(new MailDetails.Row("Montant", saved.getAmount() + " MAD"));
-        mailRows.add(new MailDetails.Row("Destinataire", recipient.getName()));
+        mailRows.add(new MailDetails.Row("Paid by", actor.getName()));
+        mailRows.add(new MailDetails.Row("Amount", saved.getAmount() + " MAD"));
+        mailRows.add(new MailDetails.Row("Recipient", recipient.getName()));
         notificationService.createNotification(
                 recipient.getId(),
                 actor.getHouseholdId(),
-                "Dette réglée",
+                "Debt settled",
                 msg,
                 "SETTLEMENT",
                 "/settlements",
@@ -106,20 +106,20 @@ public class SettlementService {
 
         BigDecimal normalizedAmount = amount.setScale(2, RoundingMode.HALF_UP);
         String noteSuffix = (note != null && !note.isBlank()) ? " (" + note.strip() + ")" : "";
-        String msg = actor.getName() + " vous demande un remboursement de " + normalizedAmount.toPlainString() + " MAD" + noteSuffix;
+        String msg = actor.getName() + " requests a repayment of " + normalizedAmount.toPlainString() + " MAD" + noteSuffix;
 
         List<MailDetails.Row> mailRows = new ArrayList<>();
-        mailRows.add(new MailDetails.Row("Demandeur", actor.getName()));
-        mailRows.add(new MailDetails.Row("Montant demandé", normalizedAmount.toPlainString() + " MAD"));
+        mailRows.add(new MailDetails.Row("Requested by", actor.getName()));
+        mailRows.add(new MailDetails.Row("Requested amount", normalizedAmount.toPlainString() + " MAD"));
         if (note != null && !note.isBlank()) {
-            mailRows.add(new MailDetails.Row("Motif / Note", note.strip()));
+            mailRows.add(new MailDetails.Row("Reason / note", note.strip()));
         }
-        mailRows.add(new MailDetails.Row("Action", "Régler ce montant sur CoHabit"));
+        mailRows.add(new MailDetails.Row("Action", "Pay this amount on CoHabit"));
 
         notificationService.createNotification(
                 debtor.getId(),
                 actor.getHouseholdId(),
-                "Demande de remboursement",
+                "Payment request",
                 msg,
                 "PAYMENT_REQUEST",
                 "/settlements/new?mode=pay&target=" + actor.getId() + "&amount=" + normalizedAmount.toPlainString(),

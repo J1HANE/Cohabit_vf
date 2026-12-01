@@ -221,7 +221,7 @@ public class MarketplaceService {
         validateDetails(details);
         List<Photo> photos = (files == null ? List.<MultipartFile>of() : files).stream().map(this::readPhoto).toList();
         if (photos.size() > MAX_PHOTOS) {
-            throw new IllegalArgumentException("Vous pouvez ajouter jusqu’à 5 photos.");
+            throw new IllegalArgumentException("You can add up to five photos.");
         }
 
         String priceType = "NEGOTIABLE".equalsIgnoreCase(details.priceType()) ? "NEGOTIABLE" : "FIXED";
@@ -270,7 +270,7 @@ public class MarketplaceService {
         List<Long> retained = details.photoIds() == null ? List.of() : details.photoIds();
         List<Photo> newPhotos = (files == null ? List.<MultipartFile>of() : files).stream().map(this::readPhoto).toList();
         if (retained.size() + newPhotos.size() > MAX_PHOTOS) {
-            throw new IllegalArgumentException("Vous pouvez conserver jusqu’à 5 photos au total.");
+            throw new IllegalArgumentException("You can keep up to five photos in total.");
         }
 
         List<Long> currentPhotoIds = photoIds(id);
@@ -311,11 +311,11 @@ public class MarketplaceService {
     @Transactional
     public ItemDto updateStatus(Long id, User actor, String newStatus) {
         if (newStatus == null || newStatus.isBlank()) {
-            throw new IllegalArgumentException("Statut requis");
+            throw new IllegalArgumentException("Status requis");
         }
         String status = newStatus.strip().toUpperCase();
         if (!List.of("AVAILABLE", "RESERVED", "SOLD").contains(status)) {
-            throw new IllegalArgumentException("Statut invalide : doit être AVAILABLE, RESERVED ou SOLD");
+            throw new IllegalArgumentException("Invalid status. Choose AVAILABLE, RESERVED or SOLD.");
         }
 
         ItemDto existing = getById(id);
@@ -345,16 +345,16 @@ public class MarketplaceService {
 
     private void validateDetails(Details details) {
         if (details.title() == null || details.title().isBlank()) {
-            throw new IllegalArgumentException("Le titre de l’article est requis.");
+            throw new IllegalArgumentException("Item title is required.");
         }
         if (details.price() == null || details.price().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException("Le prix doit être supérieur à zéro.");
+            throw new IllegalArgumentException("The price must be greater than zero.");
         }
         if (details.category() == null || details.category().isBlank()) {
-            throw new IllegalArgumentException("La catégorie est requise.");
+            throw new IllegalArgumentException("Category is required.");
         }
         if (details.itemCondition() == null || details.itemCondition().isBlank()) {
-            throw new IllegalArgumentException("L’état de l’article est requis.");
+            throw new IllegalArgumentException("Item condition is required.");
         }
     }
 
@@ -367,13 +367,13 @@ public class MarketplaceService {
         boolean isPlatformAdmin = "ADMIN".equals(actor.getRole());
 
         if (!isSeller && !isHouseholdAdmin && !isPlatformAdmin) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Action réservée au vendeur ou à l’administrateur du foyer.");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the seller or household manager can perform this action.");
         }
     }
 
     private Photo readPhoto(MultipartFile file) {
         if (file.isEmpty() || file.getSize() > MAX_PHOTO_BYTES) {
-            throw new IllegalArgumentException("Chaque photo doit peser au maximum 2 Mo.");
+            throw new IllegalArgumentException("Each photo must be no larger than 2 MB.");
         }
         try {
             byte[] bytes = file.getBytes();
@@ -396,8 +396,8 @@ public class MarketplaceService {
                 }
             }
         } catch (IOException exception) {
-            throw new IllegalArgumentException("Impossible de lire cette photo.", exception);
+            throw new IllegalArgumentException("Could not read this photo.", exception);
         }
-        throw new IllegalArgumentException("Choisissez une photo JPEG ou PNG valide, de 24 mégapixels maximum.");
+        throw new IllegalArgumentException("Choose a valid JPEG or PNG photo up to 24 megapixels.");
     }
 }

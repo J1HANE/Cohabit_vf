@@ -23,7 +23,7 @@ export default function Shopping() {
       return;
     }
     const response = await apiFetch(`http://localhost:8081/api/shopping/household/${householdId}`);
-    if (!response.ok) throw new Error('Impossible de charger la liste.');
+    if (!response.ok) throw new Error('Could not load the shopping list.');
     setItems(await response.json());
   }, [householdId]);
 
@@ -43,7 +43,7 @@ export default function Shopping() {
   const deleteItem = async (id) => {
     const response = await apiFetch(`http://localhost:8081/api/shopping/${id}`, { method: 'DELETE' });
     if (!response.ok) {
-      setError('Impossible de supprimer cet article.');
+      setError('Could not delete this item.');
       return;
     }
     setItems((prev) => prev.filter((item) => item.id !== id));
@@ -59,7 +59,7 @@ export default function Shopping() {
         body: JSON.stringify({ householdId, name: newItem.trim() }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || 'Impossible d’ajouter cet article.');
+      if (!response.ok) throw new Error(data.error || 'Could not add this item.');
       setItems((prev) => [data, ...prev]);
       setNewItem('');
       setError('');
@@ -80,7 +80,7 @@ export default function Shopping() {
         body: JSON.stringify({ price: Number(price) }),
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.error || 'Impossible d’enregistrer cet achat.');
+      if (!response.ok) throw new Error(data.error || 'Could not record this purchase.');
       setItems((prev) => prev.map((item) => item.id === data.id ? data : item));
       setPurchaseItem(null);
       setPrice('');
@@ -99,7 +99,7 @@ export default function Shopping() {
       apiFetch(`http://localhost:8081/api/shopping/${item.id}`, { method: 'DELETE' })
     ));
     if (results.some((response) => !response.ok)) {
-      setError('Certains articles achetés n’ont pas pu être supprimés.');
+      setError('Some purchased items could not be deleted.');
       await loadItems();
       return;
     }
@@ -200,7 +200,7 @@ export default function Shopping() {
         <form onSubmit={confirmPurchase} className="app-form">
           {modalError && <p className="form-error" role="alert" style={{ marginBottom: '1rem' }}>{modalError}</p>}
           <div className="app-form-group">
-            <label className="app-form-label" htmlFor="shopping-purchase-price">Prix payé (MAD)</label>
+            <label className="app-form-label" htmlFor="shopping-purchase-price">Price paid (MAD)</label>
             <input
               id="shopping-purchase-price"
               className="app-form-input"
@@ -215,7 +215,7 @@ export default function Shopping() {
             />
           </div>
           <AppButton type="submit" variant="primary" fullWidth disabled={purchasing}>
-            {purchasing ? 'Enregistrement en cours...' : 'Confirmer l’achat'}
+            {purchasing ? 'Saving...' : 'Confirm purchase'}
           </AppButton>
         </form>
       </Modal>

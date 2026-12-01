@@ -11,7 +11,7 @@ import './Messages.css';
 const API = '/api/conversations';
 const PAGE_SIZE = 50;
 const REFRESH_MS = 4000;
-const dateFormat = new Intl.DateTimeFormat('fr', { dateStyle: 'short', timeStyle: 'short' });
+const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'short', timeStyle: 'short' });
 
 async function readJson(url, signal) {
   const response = await apiFetch(url, { signal, cache: 'no-store' });
@@ -52,20 +52,20 @@ function GroupInfo({ endpoint, name, userId }) {
   }, [endpoint]);
 
   return (
-    <section id="chat-group-info" className="chat-group-info" aria-label="Infos du groupe">
+    <section id="chat-group-info" className="chat-group-info" aria-label="Group info">
       <h3>{name}</h3>
-      {error && <p role="alert">Impossible de charger les membres du foyer.</p>}
-      {!members && !error && <p role="status">Chargement des membres…</p>}
+      {error && <p role="alert">Could not load household members.</p>}
+      {!members && !error && <p role="status">Loading members…</p>}
       {members && (
         <>
-          <p>{members.length} {members.length === 1 ? 'membre' : 'membres'}</p>
+          <p>{members.length} {members.length === 1 ? 'member' : 'members'}</p>
           <ul className="chat-group-members">
             {members.map((member) => (
               <li key={member.id}>
                 <HouseholdMemberAvatar member={member} size="sm" />
                 <div>
-                  <strong>{member.name}{member.id === userId && ' (vous)'}</strong>
-                  <small>{member.administrator ? 'Responsable du foyer' : 'Membre'}</small>
+                  <strong>{member.name}{member.id === userId && ' (you)'}</strong>
+                  <small>{member.administrator ? 'Household manager' : 'Member'}</small>
                 </div>
               </li>
             ))}
@@ -145,7 +145,7 @@ function Thread({ endpoint, userId, conversation, group }) {
         if (response.ok) markedThrough.current = through;
       }
     } catch {
-      if (!signal.aborted) setLoadError('Impossible d’actualiser la conversation.');
+      if (!signal.aborted) setLoadError('Could not refresh the conversation.');
     }
   }), [endpoint, group, refresh, url, userId]);
 
@@ -162,7 +162,7 @@ function Thread({ endpoint, userId, conversation, group }) {
       setHasOlder(older.length === PAGE_SIZE);
       setMessages((previous) => [...older.reverse(), ...previous]);
     } catch {
-      setActionError('Impossible de charger les messages précédents.');
+      setActionError('Could not load earlier messages.');
     } finally {
       setLoadingOlder(false);
     }
@@ -180,7 +180,7 @@ function Thread({ endpoint, userId, conversation, group }) {
         body: JSON.stringify({ body: draft.trim(), ...(attachment && { marketplaceItemId: attachment.id }) }),
       });
       if (attachment && response.status === 400) {
-        setActionError('Cette annonce ne peut plus être jointe au message.');
+        setActionError('This listing can no longer be attached to the message.');
         return;
       }
       if (!response.ok) throw new Error();
@@ -188,7 +188,7 @@ function Thread({ endpoint, userId, conversation, group }) {
       followLatest.current = true;
       setRefresh((previous) => previous + 1);
     } catch {
-      setActionError('Le message n’a pas pu être envoyé. Réessayez.');
+      setActionError('The message could not be sent. Try again.');
     } finally {
       setSending(false);
     }
@@ -202,7 +202,7 @@ function Thread({ endpoint, userId, conversation, group }) {
             {group ? <IconGrid size={20} /> : conversation?.otherName?.slice(0, 1).toUpperCase() || <IconMessage />}
           </span>
           <div>
-            <h2>{group ? 'Chat du foyer' : conversation?.otherName || 'Conversation'}</h2>
+            <h2>{group ? 'Household chat' : conversation?.otherName || 'Conversation'}</h2>
             {conversation && <p>{conversation.householdName}</p>}
           </div>
         </div>
@@ -210,16 +210,16 @@ function Thread({ endpoint, userId, conversation, group }) {
           <button type="button" className="app-btn app-btn-ghost app-btn-sm"
             aria-expanded={showGroupInfo} aria-controls={showGroupInfo ? 'chat-group-info' : undefined}
             onClick={() => setShowGroupInfo((open) => !open)}>
-            <IconOther size={17} /><span>{showGroupInfo ? 'Fermer les infos' : 'Infos du groupe'}</span>
+            <IconOther size={17} /><span>{showGroupInfo ? 'Close group info' : 'Group info'}</span>
           </button>
         )}
       </header>
       {!group && conversation?.listingHouseholdId && (
         <Link className="chat-listing-link" to={`/household/search/${conversation.listingHouseholdId}`}>
           <span className="chat-listing-title"><span className="chat-listing-icon" aria-hidden="true"><IconGrid size={19} /></span>
-            <span><small>Annonce du foyer</small><strong>{conversation.householdName}</strong></span>
+            <span><small>Household listing</small><strong>{conversation.householdName}</strong></span>
           </span>
-          <span className="chat-listing-link-action">Voir l’annonce <IconChevronRight size={18} /></span>
+          <span className="chat-listing-link-action">View listing <IconChevronRight size={18} /></span>
         </Link>
       )}
       {showGroupInfo && <GroupInfo endpoint={endpoint} name={conversation.householdName} userId={userId} />}
@@ -228,28 +228,28 @@ function Thread({ endpoint, userId, conversation, group }) {
         const element = event.currentTarget;
         followLatest.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80;
       }}>
-        {hasOlder && <AppButton variant="ghost" size="sm" onClick={loadOlder} disabled={loadingOlder}>Messages précédents</AppButton>}
-        {!messages && !loadError && <p role="status">Chargement…</p>}
-        {messages?.length === 0 && <div className="chat-first-message"><IconMessage size={28} /><p>Envoyez le premier message.</p></div>}
-        <ol className="chat-bubbles" aria-label="Historique des messages">
+        {hasOlder && <AppButton variant="ghost" size="sm" onClick={loadOlder} disabled={loadingOlder}>Earlier messages</AppButton>}
+        {!messages && !loadError && <p role="status">Loading…</p>}
+        {messages?.length === 0 && <div className="chat-first-message"><IconMessage size={28} /><p>Send the first message.</p></div>}
+        <ol className="chat-bubbles" aria-label="Message history">
           {messages?.map((message) => (
             <li key={message.id} className={message.senderId === userId ? 'chat-mine' : ''}>
               {group && <strong className="chat-sender">{message.senderId === userId ? 'Vous' : message.senderName}</strong>}
               {message.article && (
                 <div className="chat-article">
-                  <span className="chat-article-label">Annonce Marketplace</span>
+                  <span className="chat-article-label">Marketplace listing</span>
                   {message.article.listed ? (
                     <>
                       <Link to={`/marketplace?article=${message.article.id}`}>{message.article.title}</Link>
                       <button className="chat-article-action" type="button" disabled={sending}
                         onClick={() => chooseArticle(message.article.id)}>
-                        Répondre à propos de cette annonce
+                        Reply about this listing
                       </button>
                     </>
                   ) : (
                     <>
                       <strong>{message.article.title}</strong>
-                      <span>Annonce indisponible</span>
+                      <span>Listing unavailable</span>
                     </>
                   )}
                 </div>
@@ -266,26 +266,26 @@ function Thread({ endpoint, userId, conversation, group }) {
           {articleId && (
             <div className="chat-article chat-article-preview">
               <div>
-                <span className="chat-article-label">Annonce jointe</span>
+                <span className="chat-article-label">Attached listing</span>
                 {attachment ? (
                   <Link to={`/marketplace?article=${attachment.id}`}>{attachment.title}</Link>
                 ) : articleLoaded || !validArticle ? (
-                  <span role="alert">Annonce indisponible</span>
+                  <span role="alert">Listing unavailable</span>
                 ) : (
-                  <span role="status">Chargement de l’annonce…</span>
+                  <span role="status">Loading listing…</span>
                 )}
               </div>
               <button type="button" className="chat-article-action" onClick={() => chooseArticle(null)} disabled={sending}>
-                Retirer l’annonce
+                Remove listing
               </button>
             </div>
           )}
           <div className="chat-compose">
-            <textarea ref={composer} className="app-form-textarea" rows={2} aria-label="Votre message" placeholder="Écrivez votre message…"
+            <textarea ref={composer} className="app-form-textarea" rows={2} aria-label="Your message" placeholder="Write your message…"
               maxLength={2000} value={draft} disabled={sending} onChange={(event) => setDraft(event.target.value)} />
-            <button className="chat-send-button" type="submit" aria-label="Envoyer le message"
+            <button className="chat-send-button" type="submit" aria-label="Send message"
               disabled={sending || !draft.trim() || Boolean(articleId && !attachment)}>
-              <span>{sending ? 'Envoi…' : 'Envoyer'}</span><IconChevronRight size={22} />
+              <span>{sending ? 'Sending…' : 'Send'}</span><IconChevronRight size={22} />
             </button>
           </div>
         </form>
@@ -304,7 +304,7 @@ function InboxItem({ to, title, conversation, selected, fallback, group = false 
         <span className="messages-inbox-title">
           <strong>{title}</strong>
           {conversation.unread > 0 && (
-            <span className="messages-unread" aria-label={`${conversation.unread} non lus`}>{conversation.unread}</span>
+            <span className="messages-unread" aria-label={`${conversation.unread} unread`}>{conversation.unread}</span>
           )}
         </span>
         <small>{conversation.householdName}</small>
@@ -350,29 +350,29 @@ export default function Messages() {
   return (
     <main className="household-listings messages-page">
       <ListingsHeader detail messages />
-      <div className="messages-heading"><h1>Messages<span>.</span></h1><p>Vos échanges, votre foyer.</p></div>
+      <div className="messages-heading"><h1>Messages<span>.</span></h1><p>Private conversations and household chat.</p></div>
       <div className={`messages-layout${id ? ' messages-layout-open' : ''}`}>
-        <aside className="messages-inbox" aria-label="Boîte de réception">
+        <aside className="messages-inbox" aria-label="Inbox">
           <div className="messages-inbox-heading"><h2>Conversations</h2><IconMessage size={19} /></div>
-          {error && <p role="alert">Impossible d’actualiser la boîte de réception.</p>}
-          {roomError && <p role="alert">Impossible d’actualiser le chat du foyer.</p>}
-          {!inbox && !error && <p role="status">Chargement…</p>}
-          {inbox?.length === 0 && room === null && <p>Vos conversations apparaîtront ici.</p>}
-          {room && <InboxItem to="/messages/foyer" title="Chat du foyer" conversation={room}
-            selected={group} fallback="Commencer la discussion" group />}
+          {error && <p role="alert">Could not refresh your inbox.</p>}
+          {roomError && <p role="alert">Could not refresh the household chat.</p>}
+          {!inbox && !error && <p role="status">Loading…</p>}
+          {inbox?.length === 0 && room === null && <p>Your conversations will appear here.</p>}
+          {room && <InboxItem to="/messages/foyer" title="Household chat" conversation={room}
+            selected={group} fallback="Start a conversation" group />}
           {inbox?.map((conversation) => (
             <InboxItem key={conversation.id} to={`/messages/${conversation.id}`} title={conversation.otherName}
               conversation={conversation} selected={!group && conversation.id === selected?.id}
-              fallback="Nouvelle conversation" />
+              fallback="New conversation" />
           ))}
         </aside>
         {id ? (
           <div className="messages-active">
-            <Link className="messages-back" to="/messages"><IconChevronLeft size={17} />Toutes les conversations</Link>
+            <Link className="messages-back" to="/messages"><IconChevronLeft size={17} />All conversations</Link>
             {group && !room ? (
               <p className="messages-room-status" role="status">
-                {roomError ? 'Impossible de charger le chat du foyer.' : room === null
-                  ? 'Ce salon est réservé aux membres du foyer.' : 'Chargement du chat du foyer…'}
+                {roomError ? 'Could not load the household chat.' : room === null
+                  ? 'This chat is for current household members.' : 'Loading household chat…'}
               </p>
             ) : (
               <Thread key={`${userId}/${endpoint}`} endpoint={endpoint} userId={userId}
@@ -382,9 +382,9 @@ export default function Messages() {
         ) : (
           <div className="messages-empty">
             <span className="messages-empty-icon"><IconMessage size={40} /></span>
-            <h2>La conversation commence ici</h2>
-            <p>Sélectionnez un échange ou trouvez votre prochain foyer.</p>
-            <Link to="/household/search">Explorer les foyers<IconChevronRight size={18} /></Link>
+            <h2>Start a conversation</h2>
+            <p>Select a conversation or find your next household.</p>
+            <Link to="/household/search">Explore households<IconChevronRight size={18} /></Link>
           </div>
         )}
       </div>

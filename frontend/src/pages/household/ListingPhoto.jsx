@@ -46,11 +46,11 @@ export default function ListingPhoto({ photo, alt, lazy = false }) {
   }, [photo, visible]);
 
   if (!photo) {
-    return <div ref={setPlaceholder} className="listing-photo-placeholder">🏠 Aucune photo</div>;
+    return <div ref={setPlaceholder} className="listing-photo-placeholder">🏠 No photo</div>;
   }
 
   if (!url || failed) {
-    return <div ref={setPlaceholder} className="listing-photo-placeholder">{failed ? 'Photo indisponible' : 'Chargement…'}</div>;
+    return <div ref={setPlaceholder} className="listing-photo-placeholder">{failed ? 'Photo unavailable' : 'Loading…'}</div>;
   }
   return <img src={url} alt={alt} onError={() => setFailed(true)} />;
 }

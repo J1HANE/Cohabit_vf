@@ -176,7 +176,7 @@ export default function Profile() {
           {complaints.length === 0 ? <p className="support-empty">No support requests yet.</p> : complaints.map((complaint) => (
             <article className="support-request" key={complaint.id}>
               <div className="support-request-heading">
-                <div><strong>{complaint.subject}</strong><span>{complaint.category} · {complaint.createdAt ? new Date(complaint.createdAt).toLocaleDateString() : 'Just now'}</span></div>
+                <div><strong>{complaint.subject}</strong><span>{complaint.category} · {complaint.createdAt ? new Date(complaint.createdAt).toLocaleDateString('en-GB') : 'Just now'}</span></div>
                 <span className={`support-status status-${complaint.status.toLowerCase()}`}>{complaint.status.replace('_', ' ')}</span>
               </div>
               {complaint.adminResponse && <p className="support-admin-response">{complaint.adminResponse}</p>}

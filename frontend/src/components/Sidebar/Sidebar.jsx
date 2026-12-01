@@ -13,9 +13,9 @@ const navItems = [
   { to: '/incidents', icon: '🛠️', label: 'Incidents' },
   { to: '/shopping', icon: '🛒', label: 'Shopping' },
   { to: '/marketplace', icon: '🏷️', label: 'Marketplace' },
-  { to: '/household/search', icon: '🔎', label: 'Colocations' },
+  { to: '/household/search', icon: '🔎', label: 'Find a household' },
   { to: '/messages', icon: '✉️', label: 'Messages' },
-  { to: '/complaints', icon: '⚑', label: 'Réclamations' },
+  { to: '/complaints', icon: '⚑', label: 'Support requests' },
   { to: '/notifications', icon: '🔔', label: 'Notifications' },
 ];
 

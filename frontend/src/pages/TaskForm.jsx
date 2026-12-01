@@ -32,12 +32,12 @@ const TaskForm = () => {
 
     return (
         <div>
-            <h2>Nouvelle tâche</h2>
+            <h2>New task</h2>
             {error && <div style={{ color: 'red', marginBottom: '10px' }}>{error}</div>}
             
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', maxWidth: '400px' }}>
                 <div style={{ marginBottom: '15px' }}>
-                    <label style={{ display: 'block', marginBottom: '5px' }}>Titre :</label>
+                    <label style={{ display: 'block', marginBottom: '5px' }}>Title :</label>
                     <input 
                         type="text" 
                         name="title" 
@@ -60,7 +60,7 @@ const TaskForm = () => {
                 </div>
                 
                 <div style={{ marginBottom: '15px' }}>
-                    <label style={{ display: 'block', marginBottom: '5px' }}>Assigné à :</label>
+                    <label style={{ display: 'block', marginBottom: '5px' }}>Assigned to :</label>
                     <input 
                         type="text" 
                         name="assigneeName" 
@@ -72,10 +72,10 @@ const TaskForm = () => {
 
                 <div style={{ display: 'flex', gap: '10px' }}>
                     <button type="submit" style={{ padding: '10px 20px', backgroundColor: '#4CAF50', color: 'white', border: 'none', cursor: 'pointer' }}>
-                        Enregistrer
+                        Save
                     </button>
                     <button type="button" onClick={() => navigate('/')} style={{ padding: '10px 20px' }}>
-                        Annuler
+                        Cancel
                     </button>
                 </div>
             </form>

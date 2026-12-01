@@ -77,40 +77,40 @@ export default function HouseholdSettings() {
       if (res.ok && data.household) {
         setHouseholdData(data.household, members);
         setShowRevokeModal(false);
-        setRevokeSuccess('Nouveau code généré avec succès ! L\'ancien code est désormais annulé.');
+        setRevokeSuccess('New code generated successfully! The previous code is now invalid.');
         setTimeout(() => setRevokeSuccess(''), 4500);
       } else {
-        alert(data.error || 'Erreur lors de la régénération du code');
+        alert(data.error || 'Could not regenerate the invitation code');
       }
     } catch (err) {
       console.error('Failed to regenerate invite code', err);
-      alert('Erreur lors de la régénération du code');
+      alert('Could not regenerate the invitation code');
     } finally {
       setRegenerating(false);
     }
   };
 
   const handleRemoveMember = async (member) => {
-    if (!window.confirm(`Retirer ${member.name} de ce foyer ?`)) return;
+    if (!window.confirm(`Remove ${member.name} from this household?`)) return;
     const response = await apiFetch(`http://localhost:8081/api/households/${household.id}/members/${member.id}`, {
       method: 'DELETE',
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
-      setSaveError(error.error || 'Impossible de retirer ce membre.');
+      setSaveError(error.error || 'Could not remove this member.');
       return;
     }
     await refreshHousehold();
   };
 
   const handleAppointAdmin = async (member) => {
-    if (!window.confirm(`Nommer ${member.name} administrateur du foyer ?`)) return;
+    if (!window.confirm(`Assign ${member.name} as household manager?`)) return;
     const response = await apiFetch(`http://localhost:8081/api/households/${household.id}/administrator/${member.id}`, {
       method: 'PUT',
     });
     if (!response.ok) {
       const error = await response.json().catch(() => ({}));
-      setSaveError(error.error || 'Impossible de transférer l’administration.');
+      setSaveError(error.error || 'Could not transfer household management.');
       return;
     }
     const updated = await response.json();
@@ -123,12 +123,12 @@ export default function HouseholdSettings() {
       const response = await apiFetch('http://localhost:8081/api/households/leave', { method: 'POST' });
       if (!response.ok) {
         const error = await response.json().catch(() => ({}));
-        setSaveError(error.error || 'Impossible de quitter le foyer.');
+        setSaveError(error.error || 'Could not leave the household.');
         setShowLeaveModal(false);
         return;
       }
     } catch {
-      setSaveError('Impossible de joindre le serveur.');
+      setSaveError('Could not connect to the server.');
       return;
     }
     clearHousehold();
@@ -184,16 +184,16 @@ export default function HouseholdSettings() {
                 <div className="member-row-info">
                   <span className="member-row-name">{member.name}</span>
                   <span className="member-row-email">
-                    {member.email}{Number(member.id) === Number(household?.administrator_id) ? ' · Administrateur' : ''}
+                    {member.email}{Number(member.id) === Number(household?.administrator_id) ? ' · Manager' : ''}
                   </span>
                 </div>
                 {isHouseholdAdmin && Number(member.id) !== Number(user?.id) && (
                   <div className="member-row-actions">
                     <AppButton variant="ghost" size="sm" onClick={() => handleAppointAdmin(member)}>
-                      Nommer admin
+                      Make manager
                     </AppButton>
                     <AppButton variant="danger" size="sm" onClick={() => handleRemoveMember(member)}>
-                      Retirer
+                      Remove
                     </AppButton>
                   </div>
                 )}
@@ -207,7 +207,7 @@ export default function HouseholdSettings() {
       <div className="app-card hs-card">
         <h3 className="profile-section-title">Invite Roommates</h3>
         <p className="hs-invite-desc">
-          Partagez ce code avec vos colocataires pour leur permettre de rejoindre votre foyer.
+          Share this code with your roommates so they can join your household.
         </p>
         <div className="invite-code-row">
           <div className="invite-code-display">
@@ -227,7 +227,7 @@ export default function HouseholdSettings() {
               size="md"
               onClick={() => setShowRevokeModal(true)}
             >
-              Régénérer / Révoquer
+              Regenerate / Revoke
             </AppButton>}
           </div>
         </div>
@@ -252,10 +252,10 @@ export default function HouseholdSettings() {
       <Modal
         isOpen={showRevokeModal}
         onClose={() => !regenerating && setShowRevokeModal(false)}
-        title="Révocation du code d'invitation"
+        title="Revoke invitation code"
       >
         <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: '0.9rem', marginBottom: '1.5rem', lineHeight: 1.6 }}>
-          Êtes-vous sûr de vouloir révoquer ce code ? Un nouveau code sera généré et <strong style={{ color: '#ff6b6b' }}>l'ancien code sera instantanément annulé</strong> (utile si le code a été partagé par erreur).
+          Are you sure you want to revoke this code? A new code will be generated and <strong style={{ color: '#ff6b6b' }}>the previous code will immediately become invalid</strong> (useful if the code was shared by mistake).
         </p>
         <div style={{ display: 'flex', gap: '0.75rem' }}>
           <AppButton
@@ -265,7 +265,7 @@ export default function HouseholdSettings() {
             disabled={regenerating}
             fullWidth
           >
-            Annuler
+            Cancel
           </AppButton>
           <AppButton
             variant="primary"
@@ -274,7 +274,7 @@ export default function HouseholdSettings() {
             disabled={regenerating}
             fullWidth
           >
-            {regenerating ? 'Génération...' : 'Générer un nouveau code'}
+            {regenerating ? 'Generating...' : 'Generate a new code'}
           </AppButton>
         </div>
       </Modal>

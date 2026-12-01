@@ -45,8 +45,8 @@ class SettlementServiceTest {
         verify(notificationService).createNotification(
                 eq(2L),
                 eq(10L),
-                eq("Demande de remboursement"),
-                contains("Alice vous demande un remboursement de 45.50 MAD (Groceries)"),
+                eq("Payment request"),
+                contains("Alice requests a repayment of 45.50 MAD (Groceries)"),
                 eq("PAYMENT_REQUEST"),
                 contains("/settlements/new?mode=pay"),
                 any()

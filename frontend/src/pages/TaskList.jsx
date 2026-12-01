@@ -23,7 +23,7 @@ const TaskList = () => {
     };
 
     const handleDelete = async (id) => {
-        if (window.confirm('Voulez-vous vraiment supprimer cette tâche ?')) {
+        if (window.confirm('Are you sure you want to delete this task?')) {
             try {
                 await deleteTask(id);
                 setTasks(tasks.filter(task => task.id !== id));
@@ -43,18 +43,18 @@ const TaskList = () => {
         }
     };
 
-    if (loading) return <div>Chargement...</div>;
-    if (error) return <div>Erreur : {error}</div>;
+    if (loading) return <div>Loading...</div>;
+    if (error) return <div>Error: {error}</div>;
 
     return (
         <div>
-            <h2>Liste des tâches</h2>
+            <h2>Task list</h2>
             <Link to="/tasks/new">
-                <button style={{ marginBottom: '20px' }}>Ajouter une tâche</button>
+                <button style={{ marginBottom: '20px' }}>Add a task</button>
             </Link>
             
             {tasks.length === 0 ? (
-                <p>Aucune tâche pour le moment.</p>
+                <p>No tasks yet.</p>
             ) : (
                 <ul style={{ listStyleType: 'none', padding: 0 }}>
                     {tasks.map(task => (
@@ -72,15 +72,15 @@ const TaskList = () => {
                                     <Link to={`/tasks/${task.id}`}>{task.title}</Link>
                                 </h3>
                                 <p style={{ margin: 0, fontSize: '0.9em', color: '#666' }}>
-                                    Assigné à : {task.assigneeName || 'Non assigné'}
+                                    Assigned to : {task.assigneeName || 'Unassigned'}
                                 </p>
                             </div>
                             <div>
                                 <button onClick={() => handleToggleComplete(task)} style={{ marginRight: '10px' }}>
-                                    {task.completed ? 'Marquer à faire' : 'Marquer terminé'}
+                                    {task.completed ? 'Mark as pending' : 'Mark as complete'}
                                 </button>
                                 <button onClick={() => handleDelete(task.id)} style={{ backgroundColor: '#ff4444', color: 'white', border: 'none' }}>
-                                    Supprimer
+                                    Delete
                                 </button>
                             </div>
                         </li>

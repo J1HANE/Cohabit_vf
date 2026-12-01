@@ -35,13 +35,13 @@ import {
 import './Marketplace.css';
 
 const CATEGORIES = [
-  { key: 'ALL', label: 'Tous les articles', Icon: IconGrid },
-  { key: 'FURNITURE', label: 'Meubles & Déco', Icon: IconFurniture },
-  { key: 'APPLIANCES', label: 'Électroménager', Icon: IconAppliances },
-  { key: 'CLOTHING', label: 'Vêtements & Mode', Icon: IconClothing },
-  { key: 'BOOKS_HOBBIES', label: 'Livres & Loisirs', Icon: IconBooks },
+  { key: 'ALL', label: 'All items', Icon: IconGrid },
+  { key: 'FURNITURE', label: 'Furniture & decor', Icon: IconFurniture },
+  { key: 'APPLIANCES', label: 'Appliances', Icon: IconAppliances },
+  { key: 'CLOTHING', label: 'Clothing & fashion', Icon: IconClothing },
+  { key: 'BOOKS_HOBBIES', label: 'Books & hobbies', Icon: IconBooks },
   { key: 'ELECTRONICS', label: 'High-Tech', Icon: IconElectronics },
-  { key: 'OTHER', label: 'Autre', Icon: IconOther },
+  { key: 'OTHER', label: 'Other', Icon: IconOther },
 ];
 
 const CATEGORY_ICONS = {
@@ -54,35 +54,35 @@ const CATEGORY_ICONS = {
 };
 
 const CONDITIONS = [
-  { key: 'ALL', label: 'Tous les états' },
-  { key: 'NEW', label: 'Neuf' },
-  { key: 'LIKE_NEW', label: 'Comme neuf' },
-  { key: 'VERY_GOOD', label: 'Très bon état' },
-  { key: 'GOOD', label: 'Bon état' },
-  { key: 'FAIR', label: 'État satisfaisant' },
+  { key: 'ALL', label: 'All conditions' },
+  { key: 'NEW', label: 'New' },
+  { key: 'LIKE_NEW', label: 'Like new' },
+  { key: 'VERY_GOOD', label: 'Very good' },
+  { key: 'GOOD', label: 'Good' },
+  { key: 'FAIR', label: 'Fair' },
 ];
 
 const CONDITION_LABELS = {
-  NEW: 'Neuf',
-  LIKE_NEW: 'Comme neuf',
-  VERY_GOOD: 'Très bon état',
-  GOOD: 'Bon état',
-  FAIR: 'État satisfaisant',
+  NEW: 'New',
+  LIKE_NEW: 'Like new',
+  VERY_GOOD: 'Very good',
+  GOOD: 'Good',
+  FAIR: 'Fair',
 };
 
 const CATEGORY_LABELS = {
-  FURNITURE: 'Meubles & Déco',
-  APPLIANCES: 'Électroménager',
-  CLOTHING: 'Vêtements & Mode',
-  BOOKS_HOBBIES: 'Livres & Loisirs',
+  FURNITURE: 'Furniture & decor',
+  APPLIANCES: 'Appliances',
+  CLOTHING: 'Clothing & fashion',
+  BOOKS_HOBBIES: 'Books & hobbies',
   ELECTRONICS: 'High-Tech',
-  OTHER: 'Autre',
+  OTHER: 'Other',
 };
 
 const STATUS_LABELS = {
-  AVAILABLE: 'Disponible',
-  RESERVED: 'Réservé',
-  SOLD: 'Vendu',
+  AVAILABLE: 'Available',
+  RESERVED: 'Reserved',
+  SOLD: 'Sold',
 };
 
 export default function Marketplace() {
@@ -139,7 +139,7 @@ export default function Marketplace() {
     try {
       if (activeTab === 'mine') {
         const res = await apiFetch('/api/marketplace/mine');
-        if (!res.ok) throw new Error('Impossible de charger vos articles.');
+        if (!res.ok) throw new Error('Could not load your items.');
         setItems(await res.json());
       } else {
         const queryParams = new URLSearchParams();
@@ -150,7 +150,7 @@ export default function Marketplace() {
         if (maxPrice && !isNaN(Number(maxPrice))) queryParams.set('maxPrice', maxPrice);
 
         const res = await apiFetch(`/api/marketplace?${queryParams.toString()}`);
-        if (!res.ok) throw new Error('Impossible de charger les articles du marketplace.');
+        if (!res.ok) throw new Error('Could not load marketplace items.');
         setItems(await res.json());
       }
     } catch (err) {
@@ -169,7 +169,7 @@ export default function Marketplace() {
     const controller = new AbortController();
     apiFetch(`/api/marketplace/${detailId}`, { signal: controller.signal })
       .then((response) => {
-        if (!response.ok) throw new Error('Cette annonce est indisponible.');
+        if (!response.ok) throw new Error('This listing is unavailable.');
         return response.json();
       })
       .then((item) => {
@@ -181,7 +181,7 @@ export default function Marketplace() {
       })
       .catch(() => {
         if (!controller.signal.aborted) {
-          setDetailFailure({ id: detailId, message: 'Impossible d’ouvrir cette annonce.' });
+          setDetailFailure({ id: detailId, message: 'Could not open this listing.' });
         }
       });
     return () => controller.abort();
@@ -240,7 +240,7 @@ export default function Marketplace() {
 
     const currentCount = existingPhotoIds.length + newPhotos.length;
     if (currentCount + files.length > 5) {
-      setFormError('Vous pouvez ajouter jusqu’à 5 photos au maximum.');
+      setFormError('You can add up to five photos.');
       return;
     }
 
@@ -248,7 +248,7 @@ export default function Marketplace() {
       (f) => f.size > 2 * 1024 * 1024 || !['image/jpeg', 'image/png'].includes(f.type)
     );
     if (invalid) {
-      setFormError('Choisissez des fichiers JPEG ou PNG de 2 Mo maximum chacun.');
+      setFormError('Choose JPEG or PNG files up to 2 MB each.');
       return;
     }
 
@@ -260,12 +260,12 @@ export default function Marketplace() {
     setFormError('');
 
     if (!formData.title.trim()) {
-      setFormError('Le titre de l’article est requis.');
+      setFormError('Item title is required.');
       return;
     }
     const priceNum = parseFloat(formData.price);
     if (isNaN(priceNum) || priceNum <= 0) {
-      setFormError('Veuillez saisir un prix valide supérieur à 0.');
+      setFormError('Enter a valid price greater than zero.');
       return;
     }
 
@@ -298,7 +298,7 @@ export default function Marketplace() {
       const method = editingItem ? 'PUT' : 'POST';
       const res = await apiFetch(url, { method, body: payload });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Erreur lors de l’enregistrement de l’article.');
+      if (!res.ok) throw new Error(data.error || 'Could not save the item.');
 
       setShowFormModal(false);
       await loadItems();
@@ -316,7 +316,7 @@ export default function Marketplace() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status: newStatus }),
       });
-      if (!res.ok) throw new Error('Impossible de modifier le statut.');
+      if (!res.ok) throw new Error('Could not update the status.');
       const updated = await res.json();
       if (detailItem && detailItem.id === itemId) {
         setDetail(updated);
@@ -328,10 +328,10 @@ export default function Marketplace() {
   };
 
   const handleDeleteItem = async (itemId) => {
-    if (!window.confirm('Êtes-vous sûr de vouloir supprimer cet article ?')) return;
+    if (!window.confirm('Are you sure you want to delete this item?')) return;
     try {
       const res = await apiFetch(`/api/marketplace/${itemId}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error('Impossible de supprimer cet article.');
+      if (!res.ok) throw new Error('Could not delete this item.');
       closeDetails();
       await loadItems();
     } catch (err) {
@@ -346,7 +346,7 @@ export default function Marketplace() {
     try {
       const res = await apiFetch(`/api/conversations/marketplace/${item.id}`, { method: 'POST' });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Impossible d’ouvrir la conversation avec le vendeur.');
+      if (!res.ok) throw new Error(data.error || 'Could not open the conversation with the seller.');
       navigate(`/messages/${data.id}?article=${item.id}`);
     } catch (err) {
       setContactError(err.message);
@@ -366,7 +366,7 @@ export default function Marketplace() {
     <div className="marketplace-page page-fade">
       <PageHeader
         title="Marketplace"
-        subtitle="Achetez et vendez des meubles, vêtements et objets utiles entre colocataires à petits prix"
+        subtitle="Buy and sell furniture, clothing and everyday items with fellow roommates."
         action={
           <AppButton variant="primary" size="md" icon={<IconPlus size={16} />} onClick={openCreateModal}>
             Vendre un article
@@ -382,7 +382,7 @@ export default function Marketplace() {
           onClick={() => setActiveTab('browse')}
         >
           <IconShoppingBag size={18} />
-          <span>Explorer les articles</span>
+          <span>Browse items</span>
         </button>
         <button
           type="button"
@@ -390,7 +390,7 @@ export default function Marketplace() {
           onClick={() => setActiveTab('mine')}
         >
           <IconTag size={18} />
-          <span>Mes articles & ventes</span>
+          <span>My items & sales</span>
         </button>
       </div>
 
@@ -421,7 +421,7 @@ export default function Marketplace() {
               <input
                 type="search"
                 className="mp-search-input"
-                placeholder="Rechercher par titre, meuble, coloc..."
+                placeholder="Search by title, furniture or roommate…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -447,9 +447,9 @@ export default function Marketplace() {
               value={selectedPriceType}
               onChange={(e) => setSelectedPriceType(e.target.value)}
             >
-              <option value="ALL">Tous types de prix</option>
-              <option value="FIXED">Prix fixe</option>
-              <option value="NEGOTIABLE">Prix négociable</option>
+              <option value="ALL">All price types</option>
+              <option value="FIXED">Fixed price</option>
+              <option value="NEGOTIABLE">Negotiable price</option>
             </select>
 
             <div className="mp-price-input-wrapper">
@@ -457,7 +457,7 @@ export default function Marketplace() {
                 type="number"
                 min="0"
                 className="mp-price-input"
-                placeholder="Prix max"
+                placeholder="Max price"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
               />
@@ -477,7 +477,7 @@ export default function Marketplace() {
                 }}
               >
                 <IconReset size={13} />
-                <span>Réinitialiser</span>
+                <span>Reset</span>
               </button>
             )}
           </div>
@@ -490,7 +490,7 @@ export default function Marketplace() {
       {loading ? (
         <div className="mp-loading-box">
           <div className="mp-spinner" />
-          <p>Chargement des articles du marketplace...</p>
+          <p>Loading marketplace items...</p>
         </div>
       ) : items.length === 0 ? (
         <div className="mp-empty-container">
@@ -498,15 +498,15 @@ export default function Marketplace() {
             <IconShoppingBag size={42} />
           </div>
           <h3 className="mp-empty-title">
-            {activeTab === 'mine' ? 'Vous n’avez publié aucun article' : 'Aucun article trouvé'}
+            {activeTab === 'mine' ? 'You have not listed any items yet' : 'No items found'}
           </h3>
           <p className="mp-empty-desc">
             {activeTab === 'mine'
-              ? 'Donnez une seconde vie à vos objets en publiant votre première annonce dès maintenant.'
-              : 'Essayez d’ajuster vos critères de recherche ou soyez le premier à publier un article.'}
+              ? 'Give your items a second life by publishing your first listing.'
+              : 'Try adjusting your search or be the first to list an item.'}
           </p>
           <AppButton variant="primary" size="md" icon={<IconPlus size={16} />} onClick={openCreateModal}>
-            Publier un article
+            List an item
           </AppButton>
         </div>
       ) : (
@@ -543,7 +543,7 @@ export default function Marketplace() {
                     <span className="mp-price-amount">{Number(item.price).toFixed(0)} <small>MAD</small></span>
                     {item.priceType === 'NEGOTIABLE' ? (
                       <span className="mp-price-type mp-price-negotiable">
-                        <IconHandshake size={11} /> Négociable
+                        <IconHandshake size={11} /> Negotiable
                       </span>
                     ) : (
                       <span className="mp-price-type mp-price-fixed">
@@ -592,13 +592,13 @@ export default function Marketplace() {
       <Modal
         isOpen={Boolean(detailId)}
         onClose={closeDetails}
-        title={detailItem?.title || 'Détails de l’article'}
+        title={detailItem?.title || 'Item details'}
       >
         {(detailError || (detailId && !/^[1-9]\d*$/.test(detailId))) && (
-          <p className="form-error" role="alert">{detailError || 'Cette annonce est indisponible.'}</p>
+          <p className="form-error" role="alert">{detailError || 'This listing is unavailable.'}</p>
         )}
         {!detailItem && !detailError && /^[1-9]\d*$/.test(detailId || '') && (
-          <p role="status">Chargement de l’annonce…</p>
+          <p role="status">Loading listing…</p>
         )}
         {detailItem && (
           <div className="mp-detail-content">
@@ -617,7 +617,7 @@ export default function Marketplace() {
                     className="mp-gallery-nav-btn mp-gallery-prev"
                     disabled={detailPhotoIndex === 0}
                     onClick={() => setDetailPhotoIndex(detailPhotoIndex - 1)}
-                    aria-label="Photo précédente"
+                    aria-label="Previous photo"
                   >
                     <IconChevronLeft size={20} />
                   </button>
@@ -626,7 +626,7 @@ export default function Marketplace() {
                     className="mp-gallery-nav-btn mp-gallery-next"
                     disabled={detailPhotoIndex === detailItem.photoIds.length - 1}
                     onClick={() => setDetailPhotoIndex(detailPhotoIndex + 1)}
-                    aria-label="Photo suivante"
+                    aria-label="Next photo"
                   >
                     <IconChevronRight size={20} />
                   </button>
@@ -667,11 +667,11 @@ export default function Marketplace() {
                 <span className="mp-detail-price-type">
                   {detailItem.priceType === 'NEGOTIABLE' ? (
                     <>
-                      <IconHandshake size={13} /> Prix négociable
+                      <IconHandshake size={13} /> Negotiable price
                     </>
                   ) : (
                     <>
-                      <IconLock size={12} /> Prix fixe
+                      <IconLock size={12} /> Fixed price
                     </>
                   )}
                 </span>
@@ -681,16 +681,16 @@ export default function Marketplace() {
             {/* Specs / Tags */}
             <div className="mp-detail-specs">
               <div className="mp-spec-item">
-                <span className="mp-spec-label">Catégorie</span>
+                <span className="mp-spec-label">Category</span>
                 <strong className="mp-spec-val">{CATEGORY_LABELS[detailItem.category] || detailItem.category}</strong>
               </div>
               <div className="mp-spec-item">
-                <span className="mp-spec-label">État</span>
+                <span className="mp-spec-label">Condition</span>
                 <strong className="mp-spec-val">{CONDITION_LABELS[detailItem.itemCondition] || detailItem.itemCondition}</strong>
               </div>
               {detailItem.itemSize && (
                 <div className="mp-spec-item">
-                  <span className="mp-spec-label">Taille / Dimensions</span>
+                  <span className="mp-spec-label">Size / dimensions</span>
                   <strong className="mp-spec-val">{detailItem.itemSize}</strong>
                 </div>
               )}
@@ -699,7 +699,7 @@ export default function Marketplace() {
             {/* Description */}
             {detailItem.description && (
               <div className="mp-detail-desc-card">
-                <span className="mp-desc-label">Description du vendeur</span>
+                <span className="mp-desc-label">Seller’s description</span>
                 <p className="mp-detail-desc">{detailItem.description}</p>
               </div>
             )}
@@ -713,7 +713,7 @@ export default function Marketplace() {
               <div className="mp-detail-seller-info">
                 <div className="mp-detail-seller-name">{detailItem.sellerName}</div>
                 <div className="mp-detail-seller-household">
-                  Colocation : {detailItem.householdName || 'Colocataire'}
+                  Household : {detailItem.householdName || 'Roommate'}
                 </div>
               </div>
             </div>
@@ -725,25 +725,25 @@ export default function Marketplace() {
               {isOwner(detailItem) ? (
                 <>
                   <AppButton variant="ghost" size="md" icon={<IconEdit size={16} />} onClick={() => openEditModal(detailItem)}>
-                    Modifier
+                    Edit
                   </AppButton>
                   {detailItem.status === 'AVAILABLE' && (
                     <AppButton variant="warning" size="md" icon={<IconClock size={16} />} onClick={() => handleStatusChange(detailItem.id, 'RESERVED')}>
-                      Marquer comme réservé
+                      Mark as reserved
                     </AppButton>
                   )}
                   {detailItem.status === 'RESERVED' && (
                     <AppButton variant="accent" size="md" icon={<IconCheck size={16} />} onClick={() => handleStatusChange(detailItem.id, 'AVAILABLE')}>
-                      Marquer comme disponible
+                      Mark as available
                     </AppButton>
                   )}
                   {detailItem.status !== 'SOLD' && (
                     <AppButton variant="primary" size="md" icon={<IconTag size={16} />} onClick={() => handleStatusChange(detailItem.id, 'SOLD')}>
-                      Marquer comme vendu
+                      Mark as sold
                     </AppButton>
                   )}
                   <AppButton variant="danger" size="md" icon={<IconTrash size={16} />} onClick={() => handleDeleteItem(detailItem.id)}>
-                    Supprimer
+                    Delete
                   </AppButton>
                 </>
               ) : (
@@ -755,7 +755,7 @@ export default function Marketplace() {
                   disabled={contacting || detailItem.status === 'SOLD'}
                   onClick={() => handleContactSeller(detailItem)}
                 >
-                  {contacting ? 'Ouverture de la discussion...' : 'Contacter le vendeur (Messagerie)'}
+                  {contacting ? 'Opening conversation...' : 'Message the seller'}
                 </AppButton>
               )}
             </div>
@@ -767,16 +767,16 @@ export default function Marketplace() {
       <Modal
         isOpen={showFormModal}
         onClose={() => !formSaving && setShowFormModal(false)}
-        title={editingItem ? 'Modifier l’article' : 'Vendre un article sur le Marketplace'}
+        title={editingItem ? 'Edit item' : 'Sell an item on the marketplace'}
       >
         <form onSubmit={handleSaveForm} className="app-form mp-form">
           {formError && <p className="form-error" role="alert" style={{ marginBottom: '1rem' }}>{formError}</p>}
 
           <div className="app-form-group">
-            <label className="app-form-label">Titre de l’article *</label>
+            <label className="app-form-label">Item title *</label>
             <input
               className="app-form-input"
-              placeholder="Ex: Grille-pain Philips, Table basse bois, Veste en jean..."
+              placeholder="e.g. Philips toaster, wooden coffee table, denim jacket…"
               value={formData.title}
               onChange={(e) => setFormData({ ...formData, title: e.target.value })}
               maxLength={160}
@@ -786,47 +786,47 @@ export default function Marketplace() {
 
           <div className="mp-form-grid">
             <div className="app-form-group">
-              <label className="app-form-label">Catégorie *</label>
+              <label className="app-form-label">Category *</label>
               <select
                 className="app-form-select"
                 value={formData.category}
                 onChange={(e) => setFormData({ ...formData, category: e.target.value })}
               >
-                <option value="FURNITURE">Meubles & Déco</option>
-                <option value="APPLIANCES">Électroménager</option>
-                <option value="CLOTHING">Vêtements & Mode</option>
-                <option value="BOOKS_HOBBIES">Livres & Loisirs</option>
+                <option value="FURNITURE">Furniture & decor</option>
+                <option value="APPLIANCES">Appliances</option>
+                <option value="CLOTHING">Clothing & fashion</option>
+                <option value="BOOKS_HOBBIES">Books & hobbies</option>
                 <option value="ELECTRONICS">High-Tech</option>
-                <option value="OTHER">Autre</option>
+                <option value="OTHER">Other</option>
               </select>
             </div>
 
             <div className="app-form-group">
-              <label className="app-form-label">État du produit *</label>
+              <label className="app-form-label">Product condition *</label>
               <select
                 className="app-form-select"
                 value={formData.itemCondition}
                 onChange={(e) => setFormData({ ...formData, itemCondition: e.target.value })}
               >
-                <option value="NEW">Neuf (avec étiquette/emballage)</option>
-                <option value="LIKE_NEW">Comme neuf</option>
-                <option value="VERY_GOOD">Très bon état</option>
-                <option value="GOOD">Bon état</option>
-                <option value="FAIR">État satisfaisant</option>
+                <option value="NEW">New (with tags or packaging)</option>
+                <option value="LIKE_NEW">Like new</option>
+                <option value="VERY_GOOD">Very good</option>
+                <option value="GOOD">Good</option>
+                <option value="FAIR">Fair</option>
               </select>
             </div>
           </div>
 
           <div className="mp-form-grid">
             <div className="app-form-group">
-              <label className="app-form-label">Prix (MAD) *</label>
+              <label className="app-form-label">Price (MAD) *</label>
               <div className="mp-price-input-wrapper">
                 <input
                   className="app-form-input mp-price-form-input"
                   type="number"
                   min="0.01"
                   step="0.01"
-                  placeholder="Ex: 50.00"
+                  placeholder="e.g. 50.00"
                   value={formData.price}
                   onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                   required
@@ -836,7 +836,7 @@ export default function Marketplace() {
             </div>
 
             <div className="app-form-group">
-              <label className="app-form-label">Type de prix</label>
+              <label className="app-form-label">Price type</label>
               <div className="mp-radio-group">
                 <button
                   type="button"
@@ -844,7 +844,7 @@ export default function Marketplace() {
                   onClick={() => setFormData({ ...formData, priceType: 'FIXED' })}
                 >
                   <IconLock size={15} />
-                  <span>Prix fixe</span>
+                  <span>Fixed price</span>
                 </button>
                 <button
                   type="button"
@@ -852,32 +852,32 @@ export default function Marketplace() {
                   onClick={() => setFormData({ ...formData, priceType: 'NEGOTIABLE' })}
                 >
                   <IconHandshake size={15} />
-                  <span>Négociable</span>
+                  <span>Negotiable</span>
                 </button>
               </div>
             </div>
           </div>
 
           <div className="app-form-group">
-            <label className="app-form-label">Taille / Dimensions (facultatif)</label>
+            <label className="app-form-label">Size / dimensions (optional)</label>
             <input
               className="app-form-input"
-              placeholder="Ex: M, L, 42, 120x60 cm, 2 places..."
+              placeholder="e.g. M, L, 42, 120x60 cm, 2 seats…"
               value={formData.itemSize}
               onChange={(e) => setFormData({ ...formData, itemSize: e.target.value })}
               maxLength={50}
             />
             <span className="mp-field-hint">
-              Recommandé pour les vêtements, chaussures ou meubles.
+              Recommended for clothing, shoes or furniture.
             </span>
           </div>
 
           <div className="app-form-group">
-            <label className="app-form-label">Description (facultative)</label>
+            <label className="app-form-label">Description (optional)</label>
             <textarea
               className="app-form-input"
               rows={3}
-              placeholder="Précisez les caractéristiques, la marque, la raison de la vente..."
+              placeholder="Describe the features, brand and reason for selling…"
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
             />
@@ -886,7 +886,7 @@ export default function Marketplace() {
           {/* Photos Upload Zone */}
           <div className="app-form-group">
             <div className="mp-photos-header">
-              <label className="app-form-label">Photos du produit</label>
+              <label className="app-form-label">Item photos</label>
               <span className="mp-photo-counter">{totalPhotosCount} / 5 photos</span>
             </div>
 
@@ -923,10 +923,10 @@ export default function Marketplace() {
               </div>
               <div className="mp-dropzone-texts">
                 <span className="mp-dropzone-main">
-                  {totalPhotosCount >= 5 ? 'Limite de 5 photos atteinte' : 'Cliquez ou glissez vos photos ici'}
+                  {totalPhotosCount >= 5 ? 'Five-photo limit reached' : 'Click or drag your photos here'}
                 </span>
                 <span className="mp-dropzone-sub">
-                  Formats JPEG ou PNG &bull; 2 Mo maximum par photo
+                  JPEG or PNG &bull; up to 2 MB per photo
                 </span>
               </div>
             </div>
@@ -937,12 +937,12 @@ export default function Marketplace() {
                 {existingPhotoIds.map((pId, index) => (
                   <div key={pId} className="mp-photo-preview-item">
                     <MarketplacePhoto photoId={pId} alt={`Photo ${index + 1}`} lazy={false} />
-                    {index === 0 && <span className="mp-cover-badge">Couverture</span>}
+                    {index === 0 && <span className="mp-cover-badge">Cover</span>}
                     <button
                       type="button"
                       className="mp-photo-remove-btn"
                       onClick={() => setExistingPhotoIds(existingPhotoIds.filter((id) => id !== pId))}
-                      title="Supprimer la photo"
+                      title="Remove photo"
                     >
                       <IconClose size={12} />
                     </button>
@@ -954,12 +954,12 @@ export default function Marketplace() {
                   return (
                     <div key={key} className="mp-photo-preview-item">
                       <MarketplacePhoto photoId={file} alt={file.name} lazy={false} />
-                      {actualIndex === 0 && <span className="mp-cover-badge">Couverture</span>}
+                      {actualIndex === 0 && <span className="mp-cover-badge">Cover</span>}
                       <button
                         type="button"
                         className="mp-photo-remove-btn"
                         onClick={() => setNewPhotos(newPhotos.filter((item) => item.key !== key))}
-                        title="Supprimer la photo"
+                        title="Remove photo"
                       >
                         <IconClose size={12} />
                       </button>
@@ -972,10 +972,10 @@ export default function Marketplace() {
                     type="button"
                     className="mp-photo-add-slot"
                     onClick={() => fileInputRef.current?.click()}
-                    title="Ajouter une autre photo"
+                    title="Add another photo"
                   >
                     <IconPlus size={20} />
-                    <span>Ajouter</span>
+                    <span>Add</span>
                   </button>
                 )}
               </div>
@@ -985,10 +985,10 @@ export default function Marketplace() {
           <div style={{ marginTop: '1.5rem' }}>
             <AppButton type="submit" variant="primary" size="lg" fullWidth disabled={formSaving}>
               {formSaving
-                ? 'Enregistrement en cours...'
+                ? 'Saving...'
                 : editingItem
-                ? 'Mettre à jour l’article'
-                : 'Publier l’article'}
+                ? 'Update item'
+                : 'Publish item'}
             </AppButton>
           </div>
         </form>

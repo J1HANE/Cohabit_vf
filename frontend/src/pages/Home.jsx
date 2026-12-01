@@ -43,21 +43,21 @@ export default function Home() {
             <span className="brand-name">Cohabit</span>
           </div>
           <div className="nav-center">
-            <a href="#foyers">Foyers</a>
-            <a href="#depenses">Dépenses</a>
-            <a href="#taches">Tâches</a>
-            <a href="#how">Comment ça marche</a>
+            <a href="#foyers">Households</a>
+            <a href="#depenses">Expenses</a>
+            <a href="#taches">Tasks</a>
+            <a href="#how">How it works</a>
           </div>
           <div className="nav-right">
             {user ? (
               <>
                 <span className="login-link">Bonjour, {user.name} 👋</span>
-                <button className="btn btn-primary-nav" onClick={logout}>Se déconnecter</button>
+                <button className="btn btn-primary-nav" onClick={logout}>Log out</button>
               </>
             ) : (
               <>
-                <Link to="/login" className="login-link">Connexion</Link>
-                <Link to="/register"><button className="btn btn-primary-nav">S'inscrire</button></Link>
+                <Link to="/login" className="login-link">Log in</Link>
+                <Link to="/register"><button className="btn btn-primary-nav">Sign up</button></Link>
               </>
             )}
           </div>
@@ -66,27 +66,27 @@ export default function Home() {
         <main className="hero-content">
           <div className="hero-left">
             <h1 className="hero-headline">
-              <span className="text-highlight">La vie en coloc.</span>
+              <span className="text-highlight">Shared living.</span>
               <br />
-              <span className="text-muted">Sans les embrouilles.</span>
+              <span className="text-muted">Without the hassle.</span>
             </h1>
             <p className="hero-subheadline">
-              Gérez vos dépenses partagées, répartissez les tâches ménagères et organisez vos courses en un seul endroit. Simplifiez votre vie en communauté.
+              Manage shared expenses, divide household chores and organize your shopping in one place. Make shared living easier.
             </p>
             <div className="hero-ctas">
-              <button className="btn btn-primary" onClick={handleCreateFoyer}>Créer un foyer</button>
-              <button className="btn btn-secondary" onClick={handleJoinFoyer}>Rejoindre un foyer</button>
+              <button className="btn btn-primary" onClick={handleCreateFoyer}>Create a household</button>
+              <button className="btn btn-secondary" onClick={handleJoinFoyer}>Join a household</button>
             </div>
           </div>
 
           <div className="hero-right">
             <div className="floating-card">
               <div className="card-header">
-                <span className="card-badge">Ce mois-ci</span>
-                <span className="card-title">Équilibre de la coloc</span>
+                <span className="card-badge">This month</span>
+                <span className="card-title">Household balance</span>
               </div>
-              <h3 className="card-subtitle">Vous devez 5000dh à Jihane </h3>
-              <p className="card-location">Courses de la semaine</p>
+              <h3 className="card-subtitle">You owe Jihane 5,000 MAD </h3>
+              <p className="card-location">Weekly groceries</p>
               
               <div className="avatars">
                 <div className="avatar" style={{backgroundImage: 'url(https://i.pravatar.cc/150?img=33)'}}></div>
@@ -96,48 +96,48 @@ export default function Home() {
 
               <div className="card-details">
                 <div className="detail-item">
-                  <span className="detail-label">Votre tâche</span>
-                  <span className="detail-value">Sortir la poubelle</span>
+                  <span className="detail-label">Your task</span>
+                  <span className="detail-value">Take out the trash</span>
                 </div>
                 <div className="detail-item">
-                  <span className="detail-label">Statut</span>
-                  <span className="detail-value text-alert">En retard</span>
+                  <span className="detail-label">Status</span>
+                  <span className="detail-value text-alert">Overdue</span>
                 </div>
               </div>
-              <Link to="/login" style={{textDecoration: 'none'}}><button className="btn btn-card">Régler mes dettes</button></Link>
+              <Link to="/login" style={{textDecoration: 'none'}}><button className="btn btn-card">Settle up</button></Link>
             </div>
           </div>
         </main>
 
         <div className="hero-bottom-left">
-          <h4>Coordinateur de foyer</h4>
-          <p>La solution web centralisée pour automatiser vos calculs et équilibrer la vie de communauté.</p>
+          <h4>Household organizer</h4>
+          <p>One place to track shared costs and organize life together.</p>
         </div>
       </div>
 
       <section id="how" className="how-it-works">
         <div className="section-header">
-          <h2>Comment ça marche ?</h2>
-          <p>Un système articulé autour de 3 modules complémentaires pour une colocation sereine.</p>
+          <h2>How does it work?</h2>
+          <p>Three connected tools to make shared living easier.</p>
         </div>
         
         <div className="features-grid">
           <div className="feature-card">
             <div className="feature-icon">🏠</div>
-            <h3>1. Gestion du Foyer</h3>
-            <p>Créez votre foyer et générez un code d'invitation unique. Vos colocataires utilisent ce code pour vous rejoindre. Chaque membre possède son propre profil personnalisé.</p>
+            <h3>1. Household management</h3>
+            <p>Create your household and generate a unique invitation code. Your roommates can use it to join, with a personal profile for each member.</p>
           </div>
           
           <div className="feature-card">
             <div className="feature-icon">💶</div>
-            <h3>2. Équilibre des Dépenses</h3>
-            <p>Enregistrez un achat et indiquez pour qui la dépense doit être répartie. L'application calcule les dettes croisées en temps réel et optimise les remboursements.</p>
+            <h3>2. Shared expenses</h3>
+            <p>Record a purchase and choose who shares the cost. The app calculates balances and helps you settle up.</p>
           </div>
           
           <div className="feature-card">
             <div className="feature-icon">✅</div>
-            <h3>3. Tâches & Courses</h3>
-            <p>Profitez d'une roue tournante pour attribuer les tâches ménagères équitablement. Maintenez une liste de courses et convertissez directement vos achats en dépenses.</p>
+            <h3>3. Tasks & shopping</h3>
+            <p>Spin the wheel to assign household chores. Keep a shared shopping list and turn purchases into shared expenses.</p>
           </div>
         </div>
       </section>
@@ -145,27 +145,27 @@ export default function Home() {
       {/* NEW: Testimonials Section */}
       <section className="testimonials">
         <div className="section-header">
-          <h2>Ils adorent Cohabit</h2>
-          <p>Découvrez comment notre application a sauvé des dizaines de colocations.</p>
+          <h2>They love Cohabit</h2>
+          <p>See how Cohabit helps roommates live together.</p>
         </div>
         <div className="testimonials-grid">
           <div className="testimonial-card">
-            <p className="quote">"Fini les prises de tête à la fin du mois pour savoir qui a payé l'électricité. Tout est calculé automatiquement !"</p>
+            <p className="quote">"No more arguments at the end of the month about who paid the electricity bill. Everything is calculated automatically!"</p>
             <div className="testimonial-author">
               <div className="avatar" style={{backgroundImage: 'url(https://i.pravatar.cc/150?img=12)'}}></div>
               <div>
                 <strong>Sophie</strong>
-                <span>Coloc de 4</span>
+                <span>Household of 4</span>
               </div>
             </div>
           </div>
           <div className="testimonial-card">
-            <p className="quote">"La roue des tâches est géniale. Plus personne ne peut dire 'Je ne savais pas que c'était mon tour'."</p>
+            <p className="quote">"The task wheel is great. Nobody can say 'I did not know it was my turn' anymore."</p>
             <div className="testimonial-author">
               <div className="avatar" style={{backgroundImage: 'url(https://i.pravatar.cc/150?img=59)'}}></div>
               <div>
                 <strong>Marc</strong>
-                <span>Coloc de 3</span>
+                <span>Household of 3</span>
               </div>
             </div>
           </div>
@@ -175,9 +175,9 @@ export default function Home() {
       {/* NEW: CTA Section */}
       <section className="bottom-cta">
         <div className="cta-content">
-          <h2>Prêt à simplifier votre coloc ?</h2>
-          <p>Rejoignez des milliers de colocataires qui vivent enfin en paix.</p>
-          <Link to="/register"><button className="btn btn-primary cta-large">Commencer gratuitement</button></Link>
+          <h2>Ready to simplify shared living?</h2>
+          <p>Join roommates making shared living easier.</p>
+          <Link to="/register"><button className="btn btn-primary cta-large">Get started for free</button></Link>
         </div>
       </section>
 
@@ -189,13 +189,13 @@ export default function Home() {
             <span className="brand-name">Cohabit</span>
           </div>
           <div className="footer-links">
-            <a href="#">Conditions</a>
-            <a href="#">Confidentialité</a>
+            <a href="#">Terms</a>
+            <a href="#">Privacy</a>
             <a href="#">Contact</a>
           </div>
         </div>
         <div className="footer-bottom">
-          <p>&copy; 2026 Cohabit. Tous droits réservés.</p>
+          <p>&copy; 2026 Cohabit. All rights reserved.</p>
         </div>
       </footer>
     </div>
