@@ -20,7 +20,7 @@ public class ConversationService {
     }
 
     public record Conversation(long id, String householdName, String otherName, String lastMessage,
-                               int unread, String lastArticleTitle) {}
+                               int unread, String lastArticleTitle, Long listingHouseholdId) {}
     public record Article(long id, String title, boolean listed) {}
     public record Message(long id, long senderId, String body, Instant sentAt, Article article) {}
 
@@ -36,9 +36,9 @@ public class ConversationService {
         long ownerId = owners.get(0);
         if (ownerId == actorId) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         jdbc.update("""
-                INSERT INTO conversations (household_id, seeker_id, owner_id) VALUES (?, ?, ?)
-                ON DUPLICATE KEY UPDATE id = id
-                """, householdId, actorId, ownerId);
+                INSERT INTO conversations (household_id, seeker_id, owner_id, listing_household_id) VALUES (?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE listing_household_id = ?
+                """, householdId, actorId, ownerId, householdId, householdId);
         return jdbc.queryForObject("""
                 SELECT id FROM conversations WHERE household_id = ? AND seeker_id = ? AND owner_id = ?
                 """, Long.class, householdId, actorId, ownerId);
@@ -94,7 +94,7 @@ public class ConversationService {
                 SELECT c.id, h.name, other_user.name, latest.body,
                        (SELECT COUNT(*) FROM conversation_messages m WHERE m.conversation_id = c.id
                         AND m.sender_id <> ? AND m.read_at IS NULL) AS unread,
-                       latest.marketplace_item_title
+                       latest.marketplace_item_title, c.listing_household_id
                 FROM conversations c
                 JOIN households h ON h.id = c.household_id
                 JOIN users other_user ON other_user.id = CASE WHEN c.seeker_id = ? THEN c.owner_id ELSE c.seeker_id END
@@ -105,7 +105,8 @@ public class ConversationService {
                  AND (latest.id IS NOT NULL OR c.seeker_id = ?)
                 ORDER BY latest.id DESC, c.id DESC
                 """, (rs, row) -> new Conversation(rs.getLong(1), rs.getString(2), rs.getString(3),
-                rs.getString(4), rs.getInt(5), rs.getString(6)), actorId, actorId, actorId, actorId, actorId);
+                rs.getString(4), rs.getInt(5), rs.getString(6),
+                rs.getObject("listing_household_id", Long.class)), actorId, actorId, actorId, actorId, actorId);
     }
 
     @Transactional(readOnly = true)
