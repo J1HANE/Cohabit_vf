@@ -34,6 +34,11 @@ public class HouseholdListingController {
         return service.getSettings(actor);
     }
 
+    @GetMapping("/{id}")
+    public Listing detail(@PathVariable long id, @AuthenticationPrincipal User actor) {
+        return service.getListing(id, actor);
+    }
+
     @PutMapping(value = "/mine", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Listing save(@AuthenticationPrincipal User actor, @Valid @RequestPart("details") Details details,
                         @RequestPart(value = "photos", required = false) List<MultipartFile> photos) {

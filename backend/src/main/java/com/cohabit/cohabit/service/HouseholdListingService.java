@@ -28,7 +28,7 @@ public class HouseholdListingService {
     private static final String LISTING_QUERY = """
             SELECT h.id, h.name, u.name AS administrator_name, u.id AS administrator_id,
                    l.location, l.monthly_rent, l.bedrooms, l.contact_email, l.contact_phone, l.published,
-                   l.hide_contact, l.contact_user_id = u.id AS owns_contact
+                   l.hide_contact, l.description, l.contact_user_id = u.id AS owns_contact
             FROM households h JOIN users u ON u.id = h.administrator_id
             """;
     static final String VISIBLE = """
@@ -48,11 +48,12 @@ public class HouseholdListingService {
             @Min(1) Integer bedrooms,
             @Size(max = 254) @Email String contactEmail,
             @Size(max = 32) @Pattern(regexp = "[+0-9 ()-]*") String contactPhone,
-            boolean published, boolean hideContact, @Size(max = MAX_PHOTOS) List<Long> photoIds) {}
+            boolean published, boolean hideContact, @Size(max = MAX_PHOTOS) List<Long> photoIds,
+            @Size(max = 5000) String description) {}
 
     public record Listing(Long householdId, String name, String administratorName, long administratorId, String location,
                           BigDecimal monthlyRent, Integer bedrooms, String contactEmail, String contactPhone,
-                          boolean published, boolean hideContact, List<Long> photoIds) {}
+                          boolean published, boolean hideContact, List<Long> photoIds, String description) {}
 
     public record Photo(String contentType, byte[] content) {}
 
@@ -60,6 +61,13 @@ public class HouseholdListingService {
     public List<Listing> browse() {
         return listings(false, "JOIN household_listings l ON l.household_id = h.id WHERE " + VISIBLE
                 + " ORDER BY h.name, h.id");
+    }
+
+    @Transactional(readOnly = true)
+    public Listing getListing(long id, User actor) {
+        return listings(false, "JOIN household_listings l ON l.household_id = h.id WHERE h.id = ? "
+                + "AND h.suspended = FALSE AND (h.administrator_id = ? OR (" + VISIBLE + "))", id, actor.getId())
+                .stream().findFirst().orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     @Transactional(readOnly = true)
@@ -97,9 +105,9 @@ public class HouseholdListingService {
                 householdId);
         jdbc.update("""
                 UPDATE household_listings SET location = ?, monthly_rent = ?, bedrooms = ?, contact_email = ?,
-                    contact_phone = ?, published = ?, hide_contact = ?, contact_user_id = ? WHERE household_id = ?
+                    contact_phone = ?, published = ?, hide_contact = ?, description = ?, contact_user_id = ? WHERE household_id = ?
                 """, location, details.monthlyRent(), details.bedrooms(), email, phone, details.published(),
-                details.hideContact(), actor.getId(), householdId);
+                details.hideContact(), clean(details.description()), actor.getId(), householdId);
         for (Long id : existing) {
             if (!retained.contains(id)) jdbc.update("DELETE FROM household_listing_photos WHERE id = ?", id);
         }
@@ -133,7 +141,7 @@ public class HouseholdListingService {
             return new Listing(id, rs.getString("name"), rs.getString("administrator_name"), rs.getLong("administrator_id"),
                     rs.getString("location"), rs.getBigDecimal("monthly_rent"), rs.getObject("bedrooms", Integer.class),
                     showContact ? rs.getString("contact_email") : null, showContact ? rs.getString("contact_phone") : null,
-                    ownsContact && rs.getBoolean("published"), hidden, photoIds(id));
+                    ownsContact && rs.getBoolean("published"), hidden, photoIds(id), rs.getString("description"));
         }, parameters);
     }
 
