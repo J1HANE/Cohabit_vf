@@ -196,7 +196,7 @@ export default function Dashboard() {
         <SummaryCard
           icon="⚖️"
           label="Your Balance"
-          value={`${myBalance > 0 ? '+' : ''}${myBalance} MAD`}
+          value={`${myBalance > 0 ? '+' : ''}${myBalance.toFixed(2)} MAD`}
           sub={myBalance >= 0 ? 'You are owed' : 'You owe'}
           accent={myBalance >= 0 ? '#a8d5c4' : '#ff6b6b'}
           onClick={() => navigate('/balances')}

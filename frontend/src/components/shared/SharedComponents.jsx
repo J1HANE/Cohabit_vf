@@ -171,7 +171,7 @@ export function BalanceCard({ member, amount }) {
       <HouseholdMemberAvatar member={member} size="sm" />
       <span className="balance-card-name">{member?.name}</span>
       <span className={`balance-card-amount ${positive ? 'positive' : 'negative'}`}>
-        {positive ? '+' : ''}{amount} MAD
+        {positive ? '+' : ''}{amount.toFixed(2)} MAD
       </span>
     </div>
   );
