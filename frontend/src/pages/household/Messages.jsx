@@ -3,6 +3,9 @@ import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { AppButton, HouseholdMemberAvatar } from '../../components/shared/SharedComponents';
 import { useAuth } from '../../context/AuthContext';
 import { apiFetch } from '../../services/api';
+import { IconChevronRight, IconChevronLeft, IconMessage, IconGrid, IconOther } from '../app/MarketplaceIcons';
+import ListingsHeader from './ListingsHeader';
+import './HouseholdListings.css';
 import './Messages.css';
 
 const API = '/api/conversations';
@@ -194,18 +197,31 @@ function Thread({ endpoint, userId, conversation, group }) {
   return (
     <section className="chat-thread" aria-label="Conversation">
       <header className="chat-thread-header">
-        <div>
-          <h2>{group ? 'Chat du foyer' : conversation?.otherName || 'Conversation'}</h2>
-          {conversation && <p>{conversation.householdName}</p>}
+        <div className="chat-thread-identity">
+          <span className={`chat-avatar${group ? ' chat-avatar-group' : ''}`} aria-hidden="true">
+            {group ? <IconGrid size={20} /> : conversation?.otherName?.slice(0, 1).toUpperCase() || <IconMessage />}
+          </span>
+          <div>
+            <h2>{group ? 'Chat du foyer' : conversation?.otherName || 'Conversation'}</h2>
+            {conversation && <p>{conversation.householdName}</p>}
+          </div>
         </div>
         {group && (
           <button type="button" className="app-btn app-btn-ghost app-btn-sm"
             aria-expanded={showGroupInfo} aria-controls={showGroupInfo ? 'chat-group-info' : undefined}
             onClick={() => setShowGroupInfo((open) => !open)}>
-            {showGroupInfo ? 'Fermer les infos' : 'Infos du groupe'}
+            <IconOther size={17} /><span>{showGroupInfo ? 'Fermer les infos' : 'Infos du groupe'}</span>
           </button>
         )}
       </header>
+      {!group && conversation?.listingHouseholdId && (
+        <Link className="chat-listing-link" to={`/household/search/${conversation.listingHouseholdId}`}>
+          <span className="chat-listing-title"><span className="chat-listing-icon" aria-hidden="true"><IconGrid size={19} /></span>
+            <span><small>Annonce du foyer</small><strong>{conversation.householdName}</strong></span>
+          </span>
+          <span className="chat-listing-link-action">Voir l’annonce <IconChevronRight size={18} /></span>
+        </Link>
+      )}
       {showGroupInfo && <GroupInfo endpoint={endpoint} name={conversation.householdName} userId={userId} />}
       {loadError && <p role="alert" className="form-error">{loadError}</p>}
       <div className="chat-history" ref={pane} onScroll={(event) => {
@@ -214,7 +230,7 @@ function Thread({ endpoint, userId, conversation, group }) {
       }}>
         {hasOlder && <AppButton variant="ghost" size="sm" onClick={loadOlder} disabled={loadingOlder}>Messages précédents</AppButton>}
         {!messages && !loadError && <p role="status">Chargement…</p>}
-        {messages?.length === 0 && <p>Envoyez le premier message.</p>}
+        {messages?.length === 0 && <div className="chat-first-message"><IconMessage size={28} /><p>Envoyez le premier message.</p></div>}
         <ol className="chat-bubbles" aria-label="Historique des messages">
           {messages?.map((message) => (
             <li key={message.id} className={message.senderId === userId ? 'chat-mine' : ''}>
@@ -265,11 +281,12 @@ function Thread({ endpoint, userId, conversation, group }) {
             </div>
           )}
           <div className="chat-compose">
-            <textarea ref={composer} className="app-form-textarea" rows={2} aria-label="Votre message" placeholder="Votre message…"
+            <textarea ref={composer} className="app-form-textarea" rows={2} aria-label="Votre message" placeholder="Écrivez votre message…"
               maxLength={2000} value={draft} disabled={sending} onChange={(event) => setDraft(event.target.value)} />
-            <AppButton type="submit" disabled={sending || !draft.trim() || Boolean(articleId && !attachment)}>
-              {sending ? 'Envoi…' : 'Envoyer'}
-            </AppButton>
+            <button className="chat-send-button" type="submit" aria-label="Envoyer le message"
+              disabled={sending || !draft.trim() || Boolean(articleId && !attachment)}>
+              <span>{sending ? 'Envoi…' : 'Envoyer'}</span><IconChevronRight size={22} />
+            </button>
           </div>
         </form>
       )}
@@ -277,19 +294,24 @@ function Thread({ endpoint, userId, conversation, group }) {
   );
 }
 
-function InboxItem({ to, title, conversation, selected, fallback }) {
+function InboxItem({ to, title, conversation, selected, fallback, group = false }) {
   return (
     <Link to={to} aria-current={selected ? 'page' : undefined} className="messages-inbox-item">
-      <span>
-        <strong>{title}</strong>
-        {conversation.unread > 0 && (
-          <span className="messages-unread" aria-label={`${conversation.unread} non lus`}>{conversation.unread}</span>
-        )}
+      <span className={`chat-avatar${group ? ' chat-avatar-group' : ''}`} aria-hidden="true">
+        {group ? <IconGrid size={19} /> : title.slice(0, 1).toUpperCase()}
       </span>
-      <small>{conversation.householdName}</small>
-      <span className="messages-preview">
-        {conversation.lastArticleTitle && <strong>{conversation.lastArticleTitle} · </strong>}
-        {conversation.lastMessage || fallback}
+      <span className="messages-inbox-copy">
+        <span className="messages-inbox-title">
+          <strong>{title}</strong>
+          {conversation.unread > 0 && (
+            <span className="messages-unread" aria-label={`${conversation.unread} non lus`}>{conversation.unread}</span>
+          )}
+        </span>
+        <small>{conversation.householdName}</small>
+        <span className="messages-preview">
+          {conversation.lastArticleTitle && <strong>{conversation.lastArticleTitle} · </strong>}
+          {conversation.lastMessage || fallback}
+        </span>
       </span>
     </Link>
   );
@@ -326,22 +348,18 @@ export default function Messages() {
   const endpoint = group ? `${API}/household/${room?.householdId}` : `${API}/${id}`;
 
   return (
-    <main className="messages-page">
-      <nav className="messages-nav" aria-label="Navigation">
-        <Link to="/household/search">← Colocations</Link>
-        <Link to={user.householdId || user.household_id ? '/dashboard' : '/household/join'}>
-          {user.householdId || user.household_id ? 'Mon foyer' : 'Rejoindre un foyer'}
-        </Link>
-      </nav>
-      <h1>Messages</h1>
+    <main className="household-listings messages-page">
+      <ListingsHeader detail messages />
+      <div className="messages-heading"><h1>Messages<span>.</span></h1><p>Vos échanges, votre foyer.</p></div>
       <div className={`messages-layout${id ? ' messages-layout-open' : ''}`}>
         <aside className="messages-inbox" aria-label="Boîte de réception">
+          <div className="messages-inbox-heading"><h2>Conversations</h2><IconMessage size={19} /></div>
           {error && <p role="alert">Impossible d’actualiser la boîte de réception.</p>}
           {roomError && <p role="alert">Impossible d’actualiser le chat du foyer.</p>}
           {!inbox && !error && <p role="status">Chargement…</p>}
           {inbox?.length === 0 && room === null && <p>Vos conversations apparaîtront ici.</p>}
           {room && <InboxItem to="/messages/foyer" title="Chat du foyer" conversation={room}
-            selected={group} fallback="Commencer la discussion" />}
+            selected={group} fallback="Commencer la discussion" group />}
           {inbox?.map((conversation) => (
             <InboxItem key={conversation.id} to={`/messages/${conversation.id}`} title={conversation.otherName}
               conversation={conversation} selected={!group && conversation.id === selected?.id}
@@ -350,7 +368,7 @@ export default function Messages() {
         </aside>
         {id ? (
           <div className="messages-active">
-            <Link className="messages-back" to="/messages">← Boîte de réception</Link>
+            <Link className="messages-back" to="/messages"><IconChevronLeft size={17} />Toutes les conversations</Link>
             {group && !room ? (
               <p className="messages-room-status" role="status">
                 {roomError ? 'Impossible de charger le chat du foyer.' : room === null
@@ -361,7 +379,14 @@ export default function Messages() {
                 conversation={selected} group={group} />
             )}
           </div>
-        ) : <p className="messages-empty">Sélectionnez une conversation ou contactez un foyer depuis une annonce.</p>}
+        ) : (
+          <div className="messages-empty">
+            <span className="messages-empty-icon"><IconMessage size={40} /></span>
+            <h2>La conversation commence ici</h2>
+            <p>Sélectionnez un échange ou trouvez votre prochain foyer.</p>
+            <Link to="/household/search">Explorer les foyers<IconChevronRight size={18} /></Link>
+          </div>
+        )}
       </div>
     </main>
   );
