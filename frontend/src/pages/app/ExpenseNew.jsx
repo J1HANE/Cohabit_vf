@@ -235,6 +235,11 @@ export default function ExpenseNew() {
 
       <div className="expense-new-card app-card">
         <form onSubmit={handleSubmit} className="app-form">
+          {!id && (
+            <AppButton variant="ghost" onClick={() => navigate('/expenses/regular')}>
+              Sélectionner une dépense régulière
+            </AppButton>
+          )}
           {/* Emoji + Name row */}
           <div className="expense-name-row">
             <div className="emoji-picker-wrapper">

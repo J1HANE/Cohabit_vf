@@ -9,6 +9,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/app/Dashboard';
 import Expenses from './pages/app/Expenses';
+import RegularExpenses from './pages/app/RegularExpenses';
 import ExpenseNew from './pages/app/ExpenseNew';
 import ExpenseDetail from './pages/app/ExpenseDetail';
 import Tasks from './pages/app/Tasks';
@@ -26,6 +27,7 @@ import Complaints from './pages/Complaints';
 import HouseholdCreate from './pages/household/HouseholdCreate';
 import HouseholdJoin from './pages/household/HouseholdJoin';
 import HouseholdListings from './pages/household/HouseholdListings';
+import HouseholdListingDetail from './pages/household/HouseholdListingDetail';
 import Messages from './pages/household/Messages';
 import AdminLogin from './pages/admin/AdminLogin';
 import AdminLayout from './pages/admin/AdminLayout';
@@ -68,12 +70,14 @@ function App() {
             <Route path="/household/create" element={<HouseholdCreate />} />
             <Route path="/household/join" element={<HouseholdJoin />} />
             <Route path="/household/search" element={<HouseholdListings />} />
+            <Route path="/household/search/:id" element={<HouseholdListingDetail />} />
             <Route path="/messages/:id?" element={<Messages />} />
 
             {/* Protected app routes */}
             <Route path="/" element={<AppLayout />}>
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="expenses" element={<Expenses />} />
+              <Route path="expenses/regular" element={<RegularExpenses />} />
               <Route path="expenses/new" element={<ExpenseNew />} />
               <Route path="expenses/:id/edit" element={<ExpenseNew />} />
               <Route path="expenses/:id" element={<ExpenseDetail />} />

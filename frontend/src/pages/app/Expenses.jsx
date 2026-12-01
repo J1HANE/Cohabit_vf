@@ -19,7 +19,7 @@ const SCOPES = [
   ['included', 'I’m included'],
 ];
 const PAYMENT_STATUSES = ['Unpaid', 'Partially paid', 'Settled'];
-const EMPTY_FILTERS = { query: '', category: '', payer: '', payment: '', period: '' };
+const EMPTY_FILTERS = { query: '', category: '', payer: '', payment: '', period: '', recurrence: '' };
 const monthFormatter = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' });
 const formatMonth = (month) => monthFormatter.format(new Date(`${month}-01T00:00:00`));
 const monthKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
@@ -69,6 +69,7 @@ export default function Expenses() {
             expense_date: e.expenseDate || e.expense_date,
             payer_id: payerId,
             category: getExpenseCategory(e.category),
+            recurring: e.recurring === true,
             paymentStatus: getPaymentStatus(shares, payerId),
             shares,
           };
@@ -89,6 +90,7 @@ export default function Expenses() {
     (!filters.payer || String(expense.payer_id) === filters.payer) &&
     (!filters.payment || expense.paymentStatus === filters.payment) &&
     (!filters.period || expense.expense_date?.startsWith(filters.period)) &&
+    (!filters.recurrence || expense.recurring === (filters.recurrence === 'regular')) &&
     (scope !== 'paid' || Number(expense.payer_id) === Number(currentUserId)) &&
     (scope !== 'included' || expense.shares.some((share) => Number(share.user_id) === Number(currentUserId)))
   );
@@ -126,14 +128,19 @@ export default function Expenses() {
         title="Expenses"
         subtitle="Track all household spending"
         action={
-          <AppButton
-            variant="primary"
-            size="md"
-            onClick={() => navigate('/expenses/new')}
-            icon="+"
-          >
-            Add expense
-          </AppButton>
+          <div className="expense-section-actions">
+            <AppButton variant="ghost" size="md" onClick={() => navigate('/expenses/regular')}>
+              Dépenses régulières et récapitulatifs
+            </AppButton>
+            <AppButton
+              variant="primary"
+              size="md"
+              onClick={() => navigate('/expenses/new')}
+              icon="+"
+            >
+              Add expense
+            </AppButton>
+          </div>
         }
       />
 
@@ -207,6 +214,15 @@ export default function Expenses() {
         </div>
         <div className="expense-filter-fields">
           <label className="app-form-group">
+            <span className="app-form-label">Type de dépense</span>
+            <select className="app-form-select" value={filters.recurrence}
+              onChange={(e) => setFilter('recurrence', e.target.value)}>
+              <option value="">Toutes les dépenses</option>
+              <option value="regular">Régulières</option>
+              <option value="other">Non régulières</option>
+            </select>
+          </label>
+          <label className="app-form-group">
             <span className="app-form-label">Search by name</span>
             <input type="search" className="app-form-input" placeholder="e.g. Internet bill"
               value={filters.query} onChange={(e) => setFilter('query', e.target.value)} />
@@ -270,7 +286,7 @@ export default function Expenses() {
               key={expense.id}
               expense={expense}
               payer={getMemberById(expense.payer_id)}
-              details={`${EXPENSE_CATEGORIES[expense.category]} · ${expense.paymentStatus}`}
+              details={`${expense.recurring ? 'Régulière' : 'Non régulière'} · ${EXPENSE_CATEGORIES[expense.category]} · ${expense.paymentStatus}`}
               onClick={() => navigate(`/expenses/${expense.id}`)}
               onEdit={expense.createdById != null && Number(expense.createdById) === Number(currentUserId)
                 ? () => navigate(`/expenses/${expense.id}/edit`)
